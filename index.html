@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101010">
 <title>MY TURN | GOLDEN CUT</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101010;color:white;font-family:Arial;text-align:center}
@@ -24,6 +25,7 @@ button:disabled{opacity:.5}
 footer{padding:25px;color:#777}
 </style>
 </head>
+
 <body>
 <header>
  <div class="logo">MY TURN</div>
@@ -32,10 +34,14 @@ footer{padding:25px;color:#777}
 </header>
 
 <main>
+
 <section class="card">
  <h2>الدور الحالي</h2>
  <div class="number" id="current">--</div>
- <p id="currentName">تابع دورك مع الإدارة</p>
+ <p>رقم الدور الجاري</p>
+ <p>عدد المنتظرين</p>
+ <div class="number" style="font-size:35px" id="waitingCount">0</div>
+ <p class="note" id="publicMessage">جاري تحميل حالة الدور...</p>
 </section>
 
 <section class="card">
@@ -49,7 +55,7 @@ footer{padding:25px;color:#777}
 <section class="card hidden" id="result">
  <h2>تم تسجيل طلبك</h2>
  <div class="number" id="myNumber">انتظار</div>
- <p>احتفظ ببيانات حجزك.</p>
+ <p>انتظر تحديد رقم دورك من الإدارة.</p>
 </section>
 
 <section class="card">
@@ -69,11 +75,13 @@ footer{padding:25px;color:#777}
  <button id="logoutButton" class="secondary">تسجيل الخروج</button>
  <div id="adminBookings"></div>
 </section>
+
 </main>
 
 <footer>MY TURN © 2026</footer>
 
 <script type="module">
+
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 
 import {
@@ -82,7 +90,8 @@ import {
 
 import {
  getFirestore,collection,addDoc,doc,getDoc,
- query,orderBy,onSnapshot,serverTimestamp,updateDoc,getDocs
+ query,orderBy,onSnapshot,serverTimestamp,
+ updateDoc,getDocs,setDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -109,10 +118,30 @@ function localDate(){
  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
 
+// عرض حالة الدور العامة بدون أسماء أو أرقام عملاء
+onSnapshot(doc(db,"publicStatus","today"),snapshot=>{
+ if(!snapshot.exists()){
+  $("current").textContent="--";
+  $("waitingCount").textContent="0";
+  $("publicMessage").textContent="في انتظار بدء الحجوزات.";
+  return;
+ }
+
+ const data=snapshot.data();
+
+ $("current").textContent=data.currentNumber||"--";
+ $("waitingCount").textContent=data.waitingCount||0;
+ $("publicMessage").textContent="حالة الدور محدثة مباشرة.";
+},error=>{
+ $("publicMessage").textContent="تعذر تحميل حالة الدور.";
+});
+
+// منع إدخال أي شيء غير الأرقام
 $("phone").addEventListener("input",()=>{
  $("phone").value=$("phone").value.replace(/\D/g,"").slice(0,11);
 });
 
+// حجز العميل
 $("bookButton").onclick=async()=>{
  const name=$("name").value.trim();
  const phone=$("phone").value.trim();
@@ -144,6 +173,7 @@ $("bookButton").onclick=async()=>{
   $("myNumber").textContent="انتظار";
   $("name").value="";
   $("phone").value="";
+
  }catch(error){
   $("message").textContent="تعذر تسجيل الحجز: "+error.message;
  }finally{
@@ -151,6 +181,7 @@ $("bookButton").onclick=async()=>{
  }
 };
 
+// دخول الإدارة
 $("adminLogin").onclick=async()=>{
  const email=$("adminEmail").value.trim();
  const password=$("adminPassword").value;
@@ -167,10 +198,16 @@ $("adminLogin").onclick=async()=>{
  }
 };
 
+// التحقق من الأدمن
 onAuthStateChanged(auth,async user=>{
  $("adminPanel").classList.add("hidden");
  isAdmin=false;
- if(unsubscribe){unsubscribe();unsubscribe=null;}
+
+ if(unsubscribe){
+  unsubscribe();
+  unsubscribe=null;
+ }
+
  if(!user)return;
 
  try{
@@ -202,12 +239,18 @@ onAuthStateChanged(auth,async user=>{
  }
 });
 
-function renderBookings(){
+// تحديث لوحة الإدارة والحالة العامة
+async function renderBookings(){
+
  const today=bookings.filter(b=>b.date===localDate());
+
  $("total").textContent=today.length;
 
  const current=today.find(b=>b.status==="current");
- $("adminCurrent").textContent=current?current.queueNumber+" - "+current.name:"لا يوجد";
+ const waiting=today.filter(b=>b.status==="waiting");
+
+ $("adminCurrent").textContent=
+  current?current.queueNumber+" - "+current.name:"لا يوجد";
 
  $("adminBookings").innerHTML="";
 
@@ -219,18 +262,35 @@ function renderBookings(){
   title.textContent=b.name;
 
   const details=document.createElement("div");
-  details.textContent="الموبايل: "+b.phone+" | الدور: "+(b.queueNumber||"لم يحدد")+" | الحالة: "+b.status;
+  details.textContent=
+   "الموبايل: "+b.phone+
+   " | الدور: "+(b.queueNumber||"لم يحدد")+
+   " | الحالة: "+b.status;
 
   div.append(title,details);
   $("adminBookings").appendChild(div);
  });
+
+ // إرسال أرقام الدور فقط إلى الصفحة العامة
+ try{
+  await setDoc(doc(db,"publicStatus","today"),{
+   currentNumber:current?current.queueNumber:0,
+   waitingCount:waiting.length,
+   updatedAt:serverTimestamp()
+  });
+ }catch(error){
+  $("adminMessage").textContent=
+   "تعذر تحديث حالة الدور العامة: "+error.message;
+ }
 }
 
+// زر التالي
 $("nextButton").onclick=async()=>{
  if(!isAdmin)return;
 
  const today=bookings.filter(b=>b.date===localDate());
  const current=today.find(b=>b.status==="current");
+
  const waiting=today.filter(b=>b.status==="waiting").sort((a,b)=>{
   const ta=a.createdAt?.seconds||0;
   const tb=b.createdAt?.seconds||0;
@@ -246,40 +306,53 @@ $("nextButton").onclick=async()=>{
 
  try{
   if(current){
-   await updateDoc(doc(db,"bookings",current.id),{status:"completed"});
+   await updateDoc(doc(db,"bookings",current.id),{
+    status:"completed"
+   });
   }
 
   const next=waiting[0];
-  const number=Math.max(0,...today.map(b=>Number(b.queueNumber)||0))+1;
+
+  const number=
+   Math.max(0,...today.map(b=>Number(b.queueNumber)||0))+1;
 
   await updateDoc(doc(db,"bookings",next.id),{
    status:"current",
    queueNumber:number
   });
+
  }catch(error){
   alert("تعذر تحديث الدور: "+error.message);
  }
 };
 
+// إنهاء اليوم
 $("endButton").onclick=async()=>{
  if(!isAdmin)return;
+
  if(!confirm("هل تريد إنهاء اليوم؟"))return;
  if(!confirm("تأكيد نهائي لإنهاء اليوم؟"))return;
 
  try{
   const today=bookings.filter(b=>b.date===localDate());
+
   for(const b of today){
    if(b.status==="waiting"||b.status==="current"){
-    await updateDoc(doc(db,"bookings",b.id),{status:"ended"});
+    await updateDoc(doc(db,"bookings",b.id),{
+     status:"ended"
+    });
    }
   }
+
   alert("تم إنهاء حجوزات اليوم.");
+
  }catch(error){
   alert("تعذر إنهاء اليوم: "+error.message);
  }
 };
 
 $("logoutButton").onclick=()=>signOut(auth);
+
 </script>
 </body>
 </html>
