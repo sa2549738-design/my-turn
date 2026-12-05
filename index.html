@@ -58,7 +58,8 @@ footer{padding:25px;color:#777}
  <p>انتظر تحديد رقم دورك من الإدارة.</p>
 </section>
 
-<section class="card">
+<!-- دخول الإدارة يظهر فقط عند فتح الرابط السري -->
+<section class="card hidden" id="adminLoginSection">
  <h2>دخول الإدارة</h2>
  <input id="adminEmail" type="email" placeholder="البريد الإلكتروني">
  <input id="adminPassword" type="password" placeholder="كلمة المرور">
@@ -99,7 +100,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
- apiKey:"AIzaSyAeYh8Dcjj0VN2Y-BBGhuh42xgG_t7Kg6U",
+ apiKey:"AIzaSyAeYh8Dcjj0VN2Y-BBGhuh42xgG_tKg6U",
  authDomain:"golden-cut-6d357.firebaseapp.com",
  projectId:"golden-cut-6d357",
  storageBucket:"golden-cut-6d357.firebasestorage.app",
@@ -113,13 +114,16 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 
+// رابط الإدارة السري
+const adminRoute=location.hash==="#admin";
+$("adminLoginSection").classList.toggle("hidden",!adminRoute);
+
 let bookings=[];
 let unsubscribe=null;
 let isAdmin=false;
 let dayOpen=false;
 let statusUnsubscribe=null;
 
-// تاريخ اليوم المحلي
 function localDate(){
  const d=new Date();
  return d.getFullYear()+"-"+
@@ -127,23 +131,18 @@ function localDate(){
  String(d.getDate()).padStart(2,"0");
 }
 
-// مستند حالة اليوم
 function publicStatusRef(){
  return doc(db,"publicStatus",localDate());
 }
 
-// تحديث شكل الأزرار حسب حالة اليوم
 function updateDayButtons(){
  $("dayState").textContent=dayOpen?"مفتوح":"مغلق";
-
  $("startButton").disabled=dayOpen;
  $("nextButton").disabled=!dayOpen;
  $("endButton").disabled=!dayOpen;
-
  $("bookButton").disabled=!dayOpen;
 }
 
-// الاستماع لحالة اليوم
 function listenPublicStatus(){
 
  if(statusUnsubscribe){
@@ -181,12 +180,10 @@ function listenPublicStatus(){
 
 listenPublicStatus();
 
-// إدخال رقم الموبايل
 $("phone").addEventListener("input",()=>{
  $("phone").value=$("phone").value.replace(/\D/g,"").slice(0,11);
 });
 
-// حجز العميل
 $("bookButton").onclick=async()=>{
 
  if(!dayOpen){
@@ -211,7 +208,6 @@ $("bookButton").onclick=async()=>{
 
  try{
 
-  // التحقق مرة أخرى من حالة اليوم قبل الحجز
   const statusSnap=await getDoc(publicStatusRef());
 
   if(!statusSnap.exists()||statusSnap.data().isOpen!==true){
@@ -286,7 +282,13 @@ onAuthStateChanged(auth,async user=>{
   }
 
   isAdmin=true;
-  $("adminPanel").classList.remove("hidden");
+
+  // لا تظهر لوحة الإدارة إلا من الرابط السري
+  if(adminRoute){
+   $("adminLoginSection").classList.add("hidden");
+   $("adminPanel").classList.remove("hidden");
+  }
+
   $("adminMessage").textContent="تم تسجيل دخول الأدمن.";
 
   const q=query(collection(db,"bookings"),orderBy("createdAt","desc"));
@@ -306,7 +308,6 @@ onAuthStateChanged(auth,async user=>{
  }
 });
 
-// تحديث لوحة الإدارة والحالة العامة
 async function renderBookings(){
 
  const today=bookings.filter(b=>b.date===localDate());
@@ -336,10 +337,18 @@ async function renderBookings(){
    " | الحالة: "+b.status;
 
   div.append(title,details);
+
+  if(b.status==="waiting"||b.status==="current"){
+   const cancelButton=document.createElement("button");
+   cancelButton.className="danger";
+   cancelButton.textContent="إلغاء الحجز";
+   cancelButton.onclick=()=>cancelBooking(b.id,b.name);
+   div.appendChild(cancelButton);
+  }
+
   $("adminBookings").appendChild(div);
  });
 
- // merge يحافظ على isOpen و nextNumber
  try{
 
   await setDoc(publicStatusRef(),{
@@ -352,6 +361,23 @@ async function renderBookings(){
  }catch(error){
   $("adminMessage").textContent=
    "تعذر تحديث حالة الدور العامة: "+error.message;
+ }
+}
+
+// إلغاء الحجز
+async function cancelBooking(bookingId,customerName){
+
+ if(!isAdmin)return;
+
+ if(!confirm("هل تريد إلغاء حجز "+customerName+"؟"))return;
+
+ try{
+  await updateDoc(doc(db,"bookings",bookingId),{
+   status:"cancelled",
+   cancelledAt:serverTimestamp()
+  });
+ }catch(error){
+  alert("تعذر إلغاء الحجز: "+error.message);
  }
 }
 
@@ -481,7 +507,6 @@ $("endButton").onclick=async()=>{
    }
   }
 
-  // إغلاق اليوم وإعادة العداد إلى 1
   await setDoc(publicStatusRef(),{
    date:localDate(),
    isOpen:false,
@@ -500,7 +525,11 @@ $("endButton").onclick=async()=>{
  }
 };
 
-$("logoutButton").onclick=()=>signOut(auth);
+$("logoutButton").onclick=async()=>{
+ await signOut(auth);
+ location.hash="";
+ location.reload();
+};
 
 </script>
 </body>
