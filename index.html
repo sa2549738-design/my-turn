@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101010">
 <title>MY TURN | GOLDEN CUT</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101010;color:white;font-family:Arial;text-align:center}
@@ -25,8 +24,8 @@ button:disabled{opacity:.5}
 footer{padding:25px;color:#777}
 </style>
 </head>
-
 <body>
+
 <header>
  <div class="logo">MY TURN</div>
  <p class="sub">YOUR TURN, YOUR STYLE</p>
@@ -91,7 +90,7 @@ import {
 import {
  getFirestore,collection,addDoc,doc,getDoc,
  query,orderBy,onSnapshot,serverTimestamp,
- updateDoc,getDocs,setDoc
+ updateDoc,setDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -113,30 +112,45 @@ let bookings=[];
 let unsubscribe=null;
 let isAdmin=false;
 
+// تاريخ اليوم المحلي
 function localDate(){
  const d=new Date();
- return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ return d.getFullYear()+"-"+
+ String(d.getMonth()+1).padStart(2,"0")+"-"+
+ String(d.getDate()).padStart(2,"0");
 }
 
-// عرض حالة الدور العامة بدون أسماء أو أرقام عملاء
-onSnapshot(doc(db,"publicStatus","today"),snapshot=>{
- if(!snapshot.exists()){
-  $("current").textContent="--";
-  $("waitingCount").textContent="0";
-  $("publicMessage").textContent="في انتظار بدء الحجوزات.";
-  return;
- }
+// مستند مستقل لكل يوم
+function publicStatusRef(){
+ return doc(db,"publicStatus",localDate());
+}
 
- const data=snapshot.data();
+// عرض حالة اليوم فقط للزوار
+function listenPublicStatus(){
+ onSnapshot(publicStatusRef(),snapshot=>{
+  if(!snapshot.exists()){
+   $("current").textContent="--";
+   $("waitingCount").textContent="0";
+   $("publicMessage").textContent="في انتظار بدء الحجوزات.";
+   return;
+  }
 
- $("current").textContent=data.currentNumber||"--";
- $("waitingCount").textContent=data.waitingCount||0;
- $("publicMessage").textContent="حالة الدور محدثة مباشرة.";
-},error=>{
- $("publicMessage").textContent="تعذر تحميل حالة الدور.";
-});
+  const data=snapshot.data();
 
-// منع إدخال أي شيء غير الأرقام
+  $("current").textContent=
+   data.currentNumber>0?data.currentNumber:"--";
+
+  $("waitingCount").textContent=data.waitingCount||0;
+  $("publicMessage").textContent="حالة الدور محدثة مباشرة.";
+
+ },error=>{
+  $("publicMessage").textContent="تعذر تحميل حالة الدور.";
+ });
+}
+
+listenPublicStatus();
+
+// رقم الموبايل
 $("phone").addEventListener("input",()=>{
  $("phone").value=$("phone").value.replace(/\D/g,"").slice(0,11);
 });
@@ -198,7 +212,7 @@ $("adminLogin").onclick=async()=>{
  }
 };
 
-// التحقق من الأدمن
+// التحقق من حساب الأدمن
 onAuthStateChanged(auth,async user=>{
  $("adminPanel").classList.add("hidden");
  isAdmin=false;
@@ -239,7 +253,7 @@ onAuthStateChanged(auth,async user=>{
  }
 });
 
-// تحديث لوحة الإدارة والحالة العامة
+// تحديث لوحة الإدارة وحالة اليوم العامة
 async function renderBookings(){
 
  const today=bookings.filter(b=>b.date===localDate());
@@ -271,9 +285,9 @@ async function renderBookings(){
   $("adminBookings").appendChild(div);
  });
 
- // إرسال أرقام الدور فقط إلى الصفحة العامة
  try{
-  await setDoc(doc(db,"publicStatus","today"),{
+  await setDoc(publicStatusRef(),{
+   date:localDate(),
    currentNumber:current?current.queueNumber:0,
    waitingCount:waiting.length,
    updatedAt:serverTimestamp()
@@ -313,6 +327,7 @@ $("nextButton").onclick=async()=>{
 
   const next=waiting[0];
 
+  // حساب الرقم من حجوزات اليوم فقط
   const number=
    Math.max(0,...today.map(b=>Number(b.queueNumber)||0))+1;
 
@@ -343,6 +358,14 @@ $("endButton").onclick=async()=>{
     });
    }
   }
+
+  // تصفير الحالة العامة لهذا اليوم
+  await setDoc(publicStatusRef(),{
+   date:localDate(),
+   currentNumber:0,
+   waitingCount:0,
+   updatedAt:serverTimestamp()
+  });
 
   alert("تم إنهاء حجوزات اليوم.");
 
