@@ -25,10 +25,16 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .booking{background:#252525;border:1px solid #393329;padding:15px;margin:10px 0;border-radius:13px;text-align:right;line-height:1.9}
 footer{padding:25px;color:#777}
 
-/* صفحة الإدارة */
-.admin-mode header{background:#151515;padding:22px}
-.admin-mode .logo{font-size:32px}
-.admin-mode main{max-width:900px;margin:20px auto}
+/* وضع الإدارة */
+body.admin-mode #customerArea{
+ display:none!important;
+}
+body.admin-mode #adminLoginSection,
+body.admin-mode #adminPanel{
+ max-width:850px;
+}
+body.admin-mode footer{display:none}
+
 .admin-heading{color:#d8b15c;font-size:24px;margin-bottom:8px}
 .admin-subtitle{color:#888;font-size:13px}
 .admin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
@@ -48,8 +54,6 @@ footer{padding:25px;color:#777}
 #adminLoginSection{max-width:450px;margin:30px auto}
 #adminPanel{text-align:center}
 #adminBookings{margin-top:15px}
-#dayState{color:#d8b15c}
-.admin-mode footer{display:none}
 
 @media(max-width:550px){
  .admin-grid{grid-template-columns:repeat(3,1fr);gap:7px}
@@ -191,13 +195,23 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 
-const adminRoute=location.hash==="#admin";
+/* تحديد رابط الإدارة بشكل مرن */
+const currentHash=decodeURIComponent(window.location.hash)
+ .trim()
+ .toLowerCase()
+ .replace(/\/$/,"");
 
+const adminRoute=currentHash==="#admin";
+
+/* إخفاء واجهة العميل فورًا على رابط الإدارة */
 if(adminRoute){
  document.body.classList.add("admin-mode");
  $("customerArea").classList.add("hidden");
  $("adminLoginSection").classList.remove("hidden");
+ $("adminPanel").classList.add("hidden");
 }else{
+ document.body.classList.remove("admin-mode");
+ $("customerArea").classList.remove("hidden");
  $("adminLoginSection").classList.add("hidden");
  $("adminPanel").classList.add("hidden");
 }
@@ -219,7 +233,7 @@ function publicStatusRef(){
  return doc(db,"publicStatus",localDate());
 }
 
-/* ترتيب الحجوزات حسب وقت الإنشاء */
+/* ترتيب الحجوزات */
 function bookingTime(b){
  return b.createdAt?.seconds||0;
 }
@@ -238,7 +252,6 @@ function sortByBookingTime(a,b){
  return a.id.localeCompare(b.id);
 }
 
-/* إنشاء أرقام الحجوزات */
 function getBookingNumbers(today){
  const sorted=[...today].sort(sortByBookingTime);
  const numbers={};
@@ -259,14 +272,18 @@ function updateDayButtons(){
  $("endButton").disabled=!dayOpen;
 }
 
+/* متابعة حالة اليوم للعملاء */
 function listenPublicStatus(){
+
  if(statusUnsubscribe)statusUnsubscribe();
 
  statusUnsubscribe=onSnapshot(publicStatusRef(),snapshot=>{
+
   const data=snapshot.exists()?snapshot.data():{};
   dayOpen=data.isOpen===true;
 
   if(!adminRoute){
+
    $("current").textContent=data.currentNumber>0?data.currentNumber:"--";
    $("waitingCount").textContent=data.waitingCount||0;
 
@@ -284,6 +301,7 @@ function listenPublicStatus(){
   updateDayButtons();
 
  },error=>{
+
   dayOpen=false;
 
   if(!adminRoute){
@@ -358,7 +376,6 @@ if(!adminRoute){
    $("bookButton").disabled=!dayOpen;
   }
  };
-
 }
 
 /* تسجيل دخول الأدمن */
@@ -384,7 +401,6 @@ if(adminRoute){
    $("adminLogin").disabled=false;
   }
  };
-
 }
 
 /* التحقق من صلاحيات الإدارة */
@@ -444,7 +460,6 @@ function renderBookings(){
  if(!isAdmin)return;
 
  const today=bookings.filter(b=>b.date===localDate());
-
  const bookingNumbers=getBookingNumbers(today);
 
  $("total").textContent=today.length;
@@ -483,6 +498,7 @@ function renderBookings(){
 
   const status=document.createElement("div");
   status.className="status";
+
   status.textContent=
    b.status==="waiting"?"في الانتظار":
    b.status==="current"?"الدور الحالي":
@@ -498,14 +514,12 @@ function renderBookings(){
    const cancelButton=document.createElement("button");
    cancelButton.className="danger";
    cancelButton.textContent="إلغاء";
-
    cancelButton.onclick=()=>cancelBooking(b.id,b.name);
 
    div.appendChild(cancelButton);
   }
 
   $("adminBookings").appendChild(div);
-
  });
 
  try{
@@ -527,7 +541,6 @@ function renderBookings(){
 async function cancelBooking(bookingId,customerName){
 
  if(!isAdmin)return;
-
  if(!confirm("هل تريد إلغاء حجز "+customerName+"؟"))return;
 
  try{
@@ -544,7 +557,6 @@ async function cancelBooking(bookingId,customerName){
 $("startButton").onclick=async()=>{
 
  if(!isAdmin)return;
-
  if(dayOpen){
   alert("اليوم مفتوح بالفعل.");
   return;
@@ -574,13 +586,12 @@ $("startButton").onclick=async()=>{
  }
 };
 
-/* العميل التالي حسب رقم الحجز */
+/* العميل التالي حسب ترتيب الحجز */
 $("nextButton").onclick=async()=>{
 
  if(!isAdmin||!dayOpen)return;
 
  const today=bookings.filter(b=>b.date===localDate());
-
  const current=today.find(b=>b.status==="current");
 
  const waiting=today
@@ -683,8 +694,8 @@ $("endButton").onclick=async()=>{
 /* تسجيل الخروج */
 $("logoutButton").onclick=async()=>{
  await signOut(auth);
- location.hash="";
- location.reload();
+ window.location.hash="";
+ window.location.reload();
 };
 
 </script>
