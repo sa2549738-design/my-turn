@@ -9,10 +9,10 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101010;color:white;font-family:Arial;text-align:center}
-header{padding:25px 15px;border-bottom:1px solid #493b22}
+header{padding:24px 15px;border-bottom:1px solid #493b22}
 .logo{font-size:38px;font-weight:900;color:#d8b15c}
 .sub,.note{color:#aaa;font-size:13px}
-main{max-width:850px;margin:25px auto;padding:15px}
+main{max-width:850px;margin:24px auto;padding:15px}
 .card{background:#1b1b1b;border:1px solid #514329;border-radius:18px;padding:24px;margin-bottom:18px}
 h2{color:#d8b15c;margin-top:0}
 .number{font-size:55px;font-weight:bold;color:#d8b15c}
@@ -22,48 +22,55 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .secondary{background:#333;color:white}
 .danger{background:#8c3434;color:white}
 .hidden{display:none!important}
-.booking{background:#252525;border:1px solid #393329;padding:15px;margin:10px 0;border-radius:13px;text-align:right;line-height:1.9}
 footer{padding:25px;color:#777}
 
-/* وضع الإدارة */
-body.admin-mode #customerArea{
- display:none!important;
-}
-body.admin-mode #adminLoginSection,
-body.admin-mode #adminPanel{
- max-width:850px;
-}
-body.admin-mode footer{display:none}
+/* لوحة الدور */
+.public-board{max-width:850px;margin:22px auto}
+.board-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.board-stat{background:#222;border:1px solid #514329;border-radius:14px;padding:18px}
+.board-label{color:#aaa;font-size:14px}
+.board-number{font-size:42px;font-weight:bold;color:#d8b15c;margin-top:8px}
+.board-message{color:#aaa;font-size:13px;margin-top:18px}
 
-.admin-heading{color:#d8b15c;font-size:24px;margin-bottom:8px}
-.admin-subtitle{color:#888;font-size:13px}
+/* الإدارة */
+.admin-title{color:#d8b15c;font-size:25px;font-weight:bold}
+.admin-subtitle{color:#888;font-size:13px;margin-top:7px}
 .admin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
-.stat-card{background:#222;border:1px solid #514329;border-radius:14px;padding:17px}
+.stat-card{background:#222;border:1px solid #514329;border-radius:14px;padding:16px}
 .stat-label{color:#aaa;font-size:13px}
-.stat-value{font-size:30px;color:#d8b15c;font-weight:bold;margin-top:8px}
+.stat-value{font-size:27px;color:#d8b15c;font-weight:bold;margin-top:8px}
 .actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .actions button{margin:0}
 .section-title{color:#d8b15c;text-align:right;font-size:19px;margin:10px 0 18px}
-.booking{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.booking{display:flex;align-items:center;gap:12px;background:#252525;border:1px solid #393329;padding:13px;margin:10px 0;border-radius:13px;text-align:right}
 .booking-info{flex:1;min-width:0}
-.booking-name{font-size:17px;font-weight:bold;color:white}
-.booking-details{font-size:13px;color:#aaa;overflow-wrap:anywhere}
-.booking-number{background:#d8b15c;color:#111;border-radius:10px;min-width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold}
-.status{font-size:12px;color:#d8b15c}
-.booking button{width:auto;min-width:90px;padding:10px;margin:0}
-#adminLoginSection{max-width:450px;margin:30px auto}
+.booking-name{font-size:16px;font-weight:bold;color:white}
+.booking-details{font-size:12px;color:#aaa;overflow-wrap:anywhere;margin-top:4px}
+.booking-number{background:#d8b15c;color:#111;border-radius:10px;min-width:45px;height:45px;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:bold}
+.status{font-size:12px;color:#d8b15c;margin-top:4px}
+.booking button{width:auto;min-width:75px;padding:10px;margin:0;font-size:12px}
+#adminLoginSection{max-width:450px;margin:25px auto}
 #adminPanel{text-align:center}
 #adminBookings{margin-top:15px}
+.admin-divider{border-top:1px solid #493b22;margin-top:24px;padding-top:20px}
+
+/* إخفاء الحجز فقط في رابط الإدارة */
+body.admin-mode #customerArea{display:none!important}
+body.admin-mode footer{display:none}
 
 @media(max-width:550px){
- .admin-grid{grid-template-columns:repeat(3,1fr);gap:7px}
+ main{padding:10px}
+ .card{padding:18px}
+ .logo{font-size:32px}
+ .board-number{font-size:35px}
+ .admin-grid{gap:7px}
  .stat-card{padding:12px 5px}
- .stat-value{font-size:23px}
+ .stat-value{font-size:22px}
  .stat-label{font-size:11px}
  .actions{grid-template-columns:1fr 1fr}
- .booking{gap:7px;padding:11px}
- .booking-number{min-width:40px;height:40px;font-size:19px}
- .booking button{min-width:75px;font-size:12px;padding:9px 5px}
+ .booking{gap:7px;padding:10px}
+ .booking-number{min-width:39px;height:39px;font-size:18px}
+ .booking button{min-width:65px;padding:8px 4px}
 }
 </style>
 </head>
@@ -78,17 +85,27 @@ body.admin-mode footer{display:none}
 
 <main>
 
-<!-- واجهة العملاء -->
-<section id="customerArea">
+<!-- لوحة الدور: تظهر للعملاء والإدارة -->
+<section class="card public-board" id="currentBoard">
+ <h2>الدور الحالي</h2>
 
- <section class="card">
-  <h2>الدور الحالي</h2>
-  <div class="number" id="current">--</div>
-  <p>رقم الدور الجاري</p>
-  <p>عدد المنتظرين</p>
-  <div class="number" style="font-size:35px" id="waitingCount">0</div>
-  <p class="note" id="publicMessage">جاري تحميل حالة الدور...</p>
- </section>
+ <div class="board-grid">
+  <div class="board-stat">
+   <div class="board-label">رقم الدور الجاري</div>
+   <div class="board-number" id="current">--</div>
+  </div>
+
+  <div class="board-stat">
+   <div class="board-label">عدد المنتظرين</div>
+   <div class="board-number" id="waitingCount">0</div>
+  </div>
+ </div>
+
+ <p class="board-message" id="publicMessage">جاري تحميل حالة الدور...</p>
+</section>
+
+<!-- واجهة العملاء فقط -->
+<section id="customerArea">
 
  <section class="card">
   <h2>احجز دورك</h2>
@@ -100,7 +117,7 @@ body.admin-mode footer{display:none}
 
  <section class="card hidden" id="result">
   <h2>تم تسجيل طلبك</h2>
-  <div class="number" id="myNumber">انتظار</div>
+  <div class="number">انتظار</div>
   <p>انتظر تحديد رقم دورك من الإدارة.</p>
  </section>
 
@@ -108,10 +125,12 @@ body.admin-mode footer{display:none}
 
 <!-- تسجيل دخول الإدارة -->
 <section class="card hidden" id="adminLoginSection">
- <h2>GOLDEN CUT</h2>
+ <div class="admin-title">GOLDEN CUT</div>
  <p class="admin-subtitle">تسجيل دخول الإدارة</p>
+
  <input id="adminEmail" type="email" placeholder="البريد الإلكتروني">
  <input id="adminPassword" type="password" placeholder="كلمة المرور">
+
  <button id="adminLogin">تسجيل الدخول</button>
  <p id="adminMessage" class="note"></p>
 </section>
@@ -119,7 +138,7 @@ body.admin-mode footer{display:none}
 <!-- لوحة الإدارة -->
 <section class="card hidden" id="adminPanel">
 
- <div class="admin-heading">لوحة الإدارة</div>
+ <div class="admin-title">لوحة الإدارة</div>
  <p class="admin-subtitle">GOLDEN CUT BARBERSHOP</p>
 
  <div class="admin-grid">
@@ -142,12 +161,12 @@ body.admin-mode footer{display:none}
  </div>
 
  <div class="stat-card" style="margin-bottom:18px">
-  <div class="stat-label">الدور الجاري</div>
+  <div class="stat-label">العميل الجاري</div>
   <div class="stat-value" id="adminCurrent">لا يوجد</div>
  </div>
 
  <div class="actions">
-  <button id="startButton">بدء اليوم</button>
+  <button id="startButton">بدء اليوم وفتح الحجز</button>
   <button id="nextButton">العميل التالي</button>
   <button id="endButton" class="danger">إنهاء اليوم</button>
   <button id="logoutButton" class="secondary">تسجيل الخروج</button>
@@ -155,8 +174,9 @@ body.admin-mode footer{display:none}
 
  <p id="adminMessagePanel" class="note"></p>
 
- <div style="border-top:1px solid #493b22;margin-top:25px;padding-top:20px">
+ <div class="admin-divider">
   <h3 class="section-title">قائمة الحجوزات</h3>
+  <p class="note">رقم الحجز هو ترتيب تسجيل العميل</p>
   <div id="adminBookings"></div>
  </div>
 
@@ -165,6 +185,19 @@ body.admin-mode footer{display:none}
 </main>
 
 <footer>MY TURN © 2026</footer>
+
+<!-- تحديد وضع الإدارة قبل تحميل Firebase -->
+<script>
+window.__adminRoute =
+ location.hash.toLowerCase().replace(/\/$/,"")==="#admin";
+
+if(window.__adminRoute){
+ document.body.classList.add("admin-mode");
+ document.getElementById("customerArea").classList.add("hidden");
+ document.getElementById("adminLoginSection").classList.remove("hidden");
+ document.getElementById("adminPanel").classList.add("hidden");
+}
+</script>
 
 <script type="module">
 
@@ -176,8 +209,7 @@ import {
 
 import {
  getFirestore,collection,addDoc,doc,getDoc,
- query,orderBy,onSnapshot,serverTimestamp,
- updateDoc,setDoc,runTransaction
+ onSnapshot,serverTimestamp,updateDoc,setDoc,runTransaction
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -195,32 +227,13 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 
-/* تحديد رابط الإدارة بشكل مرن */
-const currentHash=decodeURIComponent(window.location.hash)
- .trim()
- .toLowerCase()
- .replace(/\/$/,"");
-
-const adminRoute=currentHash==="#admin";
-
-/* إخفاء واجهة العميل فورًا على رابط الإدارة */
-if(adminRoute){
- document.body.classList.add("admin-mode");
- $("customerArea").classList.add("hidden");
- $("adminLoginSection").classList.remove("hidden");
- $("adminPanel").classList.add("hidden");
-}else{
- document.body.classList.remove("admin-mode");
- $("customerArea").classList.remove("hidden");
- $("adminLoginSection").classList.add("hidden");
- $("adminPanel").classList.add("hidden");
-}
+const adminRoute=window.__adminRoute;
 
 let bookings=[];
 let unsubscribe=null;
+let statusUnsubscribe=null;
 let isAdmin=false;
 let dayOpen=false;
-let statusUnsubscribe=null;
 
 function localDate(){
  const d=new Date();
@@ -233,7 +246,7 @@ function publicStatusRef(){
  return doc(db,"publicStatus",localDate());
 }
 
-/* ترتيب الحجوزات */
+/* ترتيب ثابت للحجوزات */
 function bookingTime(b){
  return b.createdAt?.seconds||0;
 }
@@ -252,6 +265,7 @@ function sortByBookingTime(a,b){
  return a.id.localeCompare(b.id);
 }
 
+/* أرقام الحجوزات تشمل الملغي والمنتهي حتى لا تتغير */
 function getBookingNumbers(today){
  const sorted=[...today].sort(sortByBookingTime);
  const numbers={};
@@ -272,7 +286,7 @@ function updateDayButtons(){
  $("endButton").disabled=!dayOpen;
 }
 
-/* متابعة حالة اليوم للعملاء */
+/* متابعة لوحة الدور العامة */
 function listenPublicStatus(){
 
  if(statusUnsubscribe)statusUnsubscribe();
@@ -280,17 +294,19 @@ function listenPublicStatus(){
  statusUnsubscribe=onSnapshot(publicStatusRef(),snapshot=>{
 
   const data=snapshot.exists()?snapshot.data():{};
+
   dayOpen=data.isOpen===true;
 
+  $("current").textContent=
+   data.currentNumber>0?data.currentNumber:"--";
+
+  $("waitingCount").textContent=data.waitingCount||0;
+
+  $("publicMessage").textContent=dayOpen
+   ?"الحجوزات مفتوحة حاليًا."
+   :"الحجوزات مغلقة حاليًا.";
+
   if(!adminRoute){
-
-   $("current").textContent=data.currentNumber>0?data.currentNumber:"--";
-   $("waitingCount").textContent=data.waitingCount||0;
-
-   $("publicMessage").textContent=dayOpen
-    ?"الحجوزات مفتوحة حاليًا."
-    :"الحجوزات مغلقة حاليًا، انتظر بدء اليوم.";
-
    $("message").textContent=dayOpen
     ?"اكتب اسمك ورقم موبايلك واحجز دورك."
     :"الحجوزات مغلقة حاليًا، انتظر بدء اليوم.";
@@ -304,8 +320,9 @@ function listenPublicStatus(){
 
   dayOpen=false;
 
+  $("publicMessage").textContent="تعذر تحميل حالة الدور.";
+
   if(!adminRoute){
-   $("publicMessage").textContent="تعذر تحميل حالة الحجوزات.";
    $("message").textContent="تعذر التحقق من حالة الحجز.";
    $("bookButton").disabled=true;
   }
@@ -316,7 +333,7 @@ function listenPublicStatus(){
 
 listenPublicStatus();
 
-/* حجز العميل */
+/* الحجز للعملاء فقط */
 if(!adminRoute){
 
  $("phone").addEventListener("input",()=>{
@@ -366,7 +383,6 @@ if(!adminRoute){
 
    $("message").textContent="تم تسجيل الحجز بنجاح.";
    $("result").classList.remove("hidden");
-   $("myNumber").textContent="انتظار";
    $("name").value="";
    $("phone").value="";
 
@@ -378,7 +394,7 @@ if(!adminRoute){
  };
 }
 
-/* تسجيل دخول الأدمن */
+/* تسجيل دخول الإدارة */
 if(adminRoute){
 
  $("adminLogin").onclick=async()=>{
@@ -403,7 +419,7 @@ if(adminRoute){
  };
 }
 
-/* التحقق من صلاحيات الإدارة */
+/* التحقق من الأدمن */
 onAuthStateChanged(auth,async user=>{
 
  if(!adminRoute)return;
@@ -437,13 +453,12 @@ onAuthStateChanged(auth,async user=>{
   $("adminLoginSection").classList.add("hidden");
   $("adminPanel").classList.remove("hidden");
 
-  const q=query(collection(db,"bookings"),orderBy("createdAt","asc"));
-
-  unsubscribe=onSnapshot(q,snapshot=>{
+  unsubscribe=onSnapshot(collection(db,"bookings"),snapshot=>{
    bookings=snapshot.docs.map(d=>({id:d.id,...d.data()}));
    renderBookings();
   },error=>{
-   $("adminMessagePanel").textContent="خطأ في تحميل الحجوزات: "+error.message;
+   $("adminMessagePanel").textContent=
+    "خطأ في تحميل الحجوزات: "+error.message;
   });
 
   updateDayButtons();
@@ -455,18 +470,17 @@ onAuthStateChanged(auth,async user=>{
 });
 
 /* عرض الحجوزات */
-function renderBookings(){
+async function renderBookings(){
 
  if(!isAdmin)return;
 
  const today=bookings.filter(b=>b.date===localDate());
  const bookingNumbers=getBookingNumbers(today);
 
- $("total").textContent=today.length;
-
  const current=today.find(b=>b.status==="current");
  const waiting=today.filter(b=>b.status==="waiting");
 
+ $("total").textContent=today.length;
  $("adminWaiting").textContent=waiting.length;
 
  $("adminCurrent").textContent=
@@ -541,6 +555,7 @@ function renderBookings(){
 async function cancelBooking(bookingId,customerName){
 
  if(!isAdmin)return;
+
  if(!confirm("هل تريد إلغاء حجز "+customerName+"؟"))return;
 
  try{
@@ -557,6 +572,7 @@ async function cancelBooking(bookingId,customerName){
 $("startButton").onclick=async()=>{
 
  if(!isAdmin)return;
+
  if(dayOpen){
   alert("اليوم مفتوح بالفعل.");
   return;
@@ -665,7 +681,6 @@ $("endButton").onclick=async()=>{
   const today=bookings.filter(b=>b.date===localDate());
 
   for(const b of today){
-
    if(b.status==="waiting"||b.status==="current"){
     await updateDoc(doc(db,"bookings",b.id),{
      status:"ended"
