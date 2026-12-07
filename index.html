@@ -5,26 +5,65 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101010">
 <title>MY TURN | GOLDEN CUT</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101010;color:white;font-family:Arial;text-align:center}
-header{padding:28px 15px;border-bottom:1px solid #493b22}
-.logo{font-size:42px;font-weight:900;color:#d8b15c}
+header{padding:25px 15px;border-bottom:1px solid #493b22}
+.logo{font-size:38px;font-weight:900;color:#d8b15c}
 .sub,.note{color:#aaa;font-size:13px}
-main{max-width:480px;margin:25px auto;padding:15px}
+main{max-width:850px;margin:25px auto;padding:15px}
 .card{background:#1b1b1b;border:1px solid #514329;border-radius:18px;padding:24px;margin-bottom:18px}
 h2{color:#d8b15c;margin-top:0}
 .number{font-size:55px;font-weight:bold;color:#d8b15c}
 input{width:100%;padding:15px;margin:8px 0;border:1px solid #51452f;border-radius:10px;background:#292929;color:white;font-size:16px}
-button{width:100%;padding:15px;margin-top:10px;border:0;border-radius:10px;background:#d8b15c;color:#111;font-size:16px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
+button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:10px;background:#d8b15c;color:#111;font-size:15px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
 .secondary{background:#333;color:white}
 .danger{background:#8c3434;color:white}
 .hidden{display:none!important}
-.booking{background:#292929;padding:13px;margin:10px 0;border-radius:10px;text-align:right;line-height:1.9}
+.booking{background:#252525;border:1px solid #393329;padding:15px;margin:10px 0;border-radius:13px;text-align:right;line-height:1.9}
 footer{padding:25px;color:#777}
+
+/* صفحة الإدارة */
+.admin-mode header{background:#151515;padding:22px}
+.admin-mode .logo{font-size:32px}
+.admin-mode main{max-width:900px;margin:20px auto}
+.admin-heading{color:#d8b15c;font-size:24px;margin-bottom:8px}
+.admin-subtitle{color:#888;font-size:13px}
+.admin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.stat-card{background:#222;border:1px solid #514329;border-radius:14px;padding:17px}
+.stat-label{color:#aaa;font-size:13px}
+.stat-value{font-size:30px;color:#d8b15c;font-weight:bold;margin-top:8px}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.actions button{margin:0}
+.section-title{color:#d8b15c;text-align:right;font-size:19px;margin:10px 0 18px}
+.booking{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.booking-info{flex:1;min-width:0}
+.booking-name{font-size:17px;font-weight:bold;color:white}
+.booking-details{font-size:13px;color:#aaa;overflow-wrap:anywhere}
+.booking-number{background:#d8b15c;color:#111;border-radius:10px;min-width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold}
+.status{font-size:12px;color:#d8b15c}
+.booking button{width:auto;min-width:90px;padding:10px;margin:0}
+#adminLoginSection{max-width:450px;margin:30px auto}
+#adminPanel{text-align:center}
+#adminBookings{margin-top:15px}
+#dayState{color:#d8b15c}
+.admin-mode footer{display:none}
+
+@media(max-width:550px){
+ .admin-grid{grid-template-columns:repeat(3,1fr);gap:7px}
+ .stat-card{padding:12px 5px}
+ .stat-value{font-size:23px}
+ .stat-label{font-size:11px}
+ .actions{grid-template-columns:1fr 1fr}
+ .booking{gap:7px;padding:11px}
+ .booking-number{min-width:40px;height:40px;font-size:19px}
+ .booking button{min-width:75px;font-size:12px;padding:9px 5px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -35,49 +74,88 @@ footer{padding:25px;color:#777}
 
 <main>
 
-<section class="card">
- <h2>الدور الحالي</h2>
- <div class="number" id="current">--</div>
- <p>رقم الدور الجاري</p>
- <p>عدد المنتظرين</p>
- <div class="number" style="font-size:35px" id="waitingCount">0</div>
- <p class="note" id="publicMessage">جاري تحميل حالة الدور...</p>
+<!-- واجهة العملاء -->
+<section id="customerArea">
+
+ <section class="card">
+  <h2>الدور الحالي</h2>
+  <div class="number" id="current">--</div>
+  <p>رقم الدور الجاري</p>
+  <p>عدد المنتظرين</p>
+  <div class="number" style="font-size:35px" id="waitingCount">0</div>
+  <p class="note" id="publicMessage">جاري تحميل حالة الدور...</p>
+ </section>
+
+ <section class="card">
+  <h2>احجز دورك</h2>
+  <input id="name" placeholder="اسم العميل" maxlength="60">
+  <input id="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="رقم الموبايل المصري">
+  <button id="bookButton" disabled>احجز دورك</button>
+  <p class="note" id="message">الحجوزات مغلقة حاليًا.</p>
+ </section>
+
+ <section class="card hidden" id="result">
+  <h2>تم تسجيل طلبك</h2>
+  <div class="number" id="myNumber">انتظار</div>
+  <p>انتظر تحديد رقم دورك من الإدارة.</p>
+ </section>
+
 </section>
 
-<section class="card">
- <h2>احجز دورك</h2>
- <input id="name" placeholder="اسم العميل" maxlength="60">
- <input id="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="رقم الموبايل المصري">
- <button id="bookButton" disabled>احجز دورك</button>
- <p class="note" id="message">الحجوزات مغلقة حاليًا.</p>
-</section>
-
-<section class="card hidden" id="result">
- <h2>تم تسجيل طلبك</h2>
- <div class="number" id="myNumber">انتظار</div>
- <p>انتظر تحديد رقم دورك من الإدارة.</p>
-</section>
-
+<!-- تسجيل دخول الإدارة -->
 <section class="card hidden" id="adminLoginSection">
- <h2>دخول الإدارة</h2>
+ <h2>GOLDEN CUT</h2>
+ <p class="admin-subtitle">تسجيل دخول الإدارة</p>
  <input id="adminEmail" type="email" placeholder="البريد الإلكتروني">
  <input id="adminPassword" type="password" placeholder="كلمة المرور">
- <button id="adminLogin">تسجيل دخول الأدمن</button>
+ <button id="adminLogin">تسجيل الدخول</button>
  <p id="adminMessage" class="note"></p>
 </section>
 
+<!-- لوحة الإدارة -->
 <section class="card hidden" id="adminPanel">
- <h2>لوحة الإدارة</h2>
- <p>حالة اليوم: <strong id="dayState">مغلق</strong></p>
- <p>إجمالي الحجوزات: <strong id="total">0</strong></p>
- <p>الدور الجاري: <strong id="adminCurrent">لا يوجد</strong></p>
 
- <button id="startButton">بدء اليوم وفتح الحجوزات</button>
- <button id="nextButton">التالي</button>
- <button id="endButton" class="danger">إنهاء اليوم وإغلاق الحجوزات</button>
- <button id="logoutButton" class="secondary">تسجيل الخروج</button>
+ <div class="admin-heading">لوحة الإدارة</div>
+ <p class="admin-subtitle">GOLDEN CUT BARBERSHOP</p>
 
- <div id="adminBookings"></div>
+ <div class="admin-grid">
+
+  <div class="stat-card">
+   <div class="stat-label">حالة اليوم</div>
+   <div class="stat-value" id="dayState">مغلق</div>
+  </div>
+
+  <div class="stat-card">
+   <div class="stat-label">إجمالي الحجوزات</div>
+   <div class="stat-value" id="total">0</div>
+  </div>
+
+  <div class="stat-card">
+   <div class="stat-label">المنتظرين</div>
+   <div class="stat-value" id="adminWaiting">0</div>
+  </div>
+
+ </div>
+
+ <div class="stat-card" style="margin-bottom:18px">
+  <div class="stat-label">الدور الجاري</div>
+  <div class="stat-value" id="adminCurrent">لا يوجد</div>
+ </div>
+
+ <div class="actions">
+  <button id="startButton">بدء اليوم</button>
+  <button id="nextButton">العميل التالي</button>
+  <button id="endButton" class="danger">إنهاء اليوم</button>
+  <button id="logoutButton" class="secondary">تسجيل الخروج</button>
+ </div>
+
+ <p id="adminMessagePanel" class="note"></p>
+
+ <div style="border-top:1px solid #493b22;margin-top:25px;padding-top:20px">
+  <h3 class="section-title">قائمة الحجوزات</h3>
+  <div id="adminBookings"></div>
+ </div>
+
 </section>
 
 </main>
@@ -114,7 +192,15 @@ const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 
 const adminRoute=location.hash==="#admin";
-$("adminLoginSection").classList.toggle("hidden",!adminRoute);
+
+if(adminRoute){
+ document.body.classList.add("admin-mode");
+ $("customerArea").classList.add("hidden");
+ $("adminLoginSection").classList.remove("hidden");
+}else{
+ $("adminLoginSection").classList.add("hidden");
+ $("adminPanel").classList.add("hidden");
+}
 
 let bookings=[];
 let unsubscribe=null;
@@ -133,12 +219,44 @@ function publicStatusRef(){
  return doc(db,"publicStatus",localDate());
 }
 
+/* ترتيب الحجوزات حسب وقت الإنشاء */
+function bookingTime(b){
+ return b.createdAt?.seconds||0;
+}
+
+function bookingNano(b){
+ return b.createdAt?.nanoseconds||0;
+}
+
+function sortByBookingTime(a,b){
+ const seconds=bookingTime(a)-bookingTime(b);
+ if(seconds!==0)return seconds;
+
+ const nanos=bookingNano(a)-bookingNano(b);
+ if(nanos!==0)return nanos;
+
+ return a.id.localeCompare(b.id);
+}
+
+/* إنشاء أرقام الحجوزات */
+function getBookingNumbers(today){
+ const sorted=[...today].sort(sortByBookingTime);
+ const numbers={};
+
+ sorted.forEach((b,index)=>{
+  numbers[b.id]=index+1;
+ });
+
+ return numbers;
+}
+
 function updateDayButtons(){
+ if(!isAdmin)return;
+
  $("dayState").textContent=dayOpen?"مفتوح":"مغلق";
  $("startButton").disabled=dayOpen;
  $("nextButton").disabled=!dayOpen;
  $("endButton").disabled=!dayOpen;
- $("bookButton").disabled=!dayOpen;
 }
 
 function listenPublicStatus(){
@@ -148,102 +266,132 @@ function listenPublicStatus(){
   const data=snapshot.exists()?snapshot.data():{};
   dayOpen=data.isOpen===true;
 
-  $("current").textContent=data.currentNumber>0?data.currentNumber:"--";
-  $("waitingCount").textContent=data.waitingCount||0;
+  if(!adminRoute){
+   $("current").textContent=data.currentNumber>0?data.currentNumber:"--";
+   $("waitingCount").textContent=data.waitingCount||0;
 
-  $("publicMessage").textContent=dayOpen
-   ?"الحجوزات مفتوحة حاليًا."
-   :"الحجوزات مغلقة حاليًا، انتظر بدء اليوم.";
+   $("publicMessage").textContent=dayOpen
+    ?"الحجوزات مفتوحة حاليًا."
+    :"الحجوزات مغلقة حاليًا، انتظر بدء اليوم.";
 
-  $("message").textContent=dayOpen
-   ?"اكتب اسمك ورقم موبايلك واحجز دورك."
-   :"الحجوزات مغلقة حاليًا، انتظر بدء اليوم.";
+   $("message").textContent=dayOpen
+    ?"اكتب اسمك ورقم موبايلك واحجز دورك."
+    :"الحجوزات مغلقة حاليًا، انتظر بدء اليوم.";
+
+   $("bookButton").disabled=!dayOpen;
+  }
 
   updateDayButtons();
+
  },error=>{
   dayOpen=false;
-  $("publicMessage").textContent="تعذر تحميل حالة الحجوزات.";
-  $("message").textContent="تعذر التحقق من حالة الحجز.";
+
+  if(!adminRoute){
+   $("publicMessage").textContent="تعذر تحميل حالة الحجوزات.";
+   $("message").textContent="تعذر التحقق من حالة الحجز.";
+   $("bookButton").disabled=true;
+  }
+
   updateDayButtons();
  });
 }
 
 listenPublicStatus();
 
-$("phone").addEventListener("input",()=>{
- $("phone").value=$("phone").value.replace(/\D/g,"").slice(0,11);
-});
+/* حجز العميل */
+if(!adminRoute){
 
-$("bookButton").onclick=async()=>{
- if(!dayOpen){
-  $("message").textContent="الحجوزات مغلقة حاليًا.";
-  return;
- }
+ $("phone").addEventListener("input",()=>{
+  $("phone").value=$("phone").value.replace(/\D/g,"").slice(0,11);
+ });
 
- const name=$("name").value.trim();
- const phone=$("phone").value.trim();
+ $("bookButton").onclick=async()=>{
 
- if(!name){
-  $("message").textContent="اكتب اسمك أولاً.";
-  return;
- }
-
- if(!/^(010|011|012|015)[0-9]{8}$/.test(phone)){
-  $("message").textContent="رقم الموبايل غير صحيح. اكتب 11 رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.";
-  return;
- }
-
- $("bookButton").disabled=true;
-
- try{
-  const statusSnap=await getDoc(publicStatusRef());
-
-  if(!statusSnap.exists()||statusSnap.data().isOpen!==true){
-   dayOpen=false;
-   updateDayButtons();
-   $("message").textContent="تم إغلاق الحجوزات. لا يمكن الحجز الآن.";
+  if(!dayOpen){
+   $("message").textContent="الحجوزات مغلقة حاليًا.";
    return;
   }
 
-  await addDoc(collection(db,"bookings"),{
-   name,
-   phone,
-   date:localDate(),
-   status:"waiting",
-   queueNumber:0,
-   createdAt:serverTimestamp()
-  });
+  const name=$("name").value.trim();
+  const phone=$("phone").value.trim();
 
-  $("message").textContent="تم تسجيل طلب الحجز بنجاح. انتظر تحديد رقم دورك من الإدارة.";
-  $("result").classList.remove("hidden");
-  $("myNumber").textContent="انتظار";
-  $("name").value="";
-  $("phone").value="";
+  if(!name){
+   $("message").textContent="اكتب اسمك أولاً.";
+   return;
+  }
 
- }catch(error){
-  $("message").textContent="تعذر تسجيل الحجز: "+error.message;
- }finally{
-  updateDayButtons();
- }
-};
+  if(!/^(010|011|012|015)[0-9]{8}$/.test(phone)){
+   $("message").textContent="رقم الموبايل غير صحيح. اكتب 11 رقمًا.";
+   return;
+  }
 
-$("adminLogin").onclick=async()=>{
- const email=$("adminEmail").value.trim();
- const password=$("adminPassword").value;
+  $("bookButton").disabled=true;
 
- if(!email||!password){
-  $("adminMessage").textContent="اكتب البريد وكلمة المرور.";
-  return;
- }
+  try{
 
- try{
-  await signInWithEmailAndPassword(auth,email,password);
- }catch(error){
-  $("adminMessage").textContent="تعذر تسجيل الدخول: "+error.message;
- }
-};
+   const statusSnap=await getDoc(publicStatusRef());
 
+   if(!statusSnap.exists()||statusSnap.data().isOpen!==true){
+    dayOpen=false;
+    $("message").textContent="تم إغلاق الحجوزات.";
+    return;
+   }
+
+   await addDoc(collection(db,"bookings"),{
+    name,
+    phone,
+    date:localDate(),
+    status:"waiting",
+    queueNumber:0,
+    createdAt:serverTimestamp()
+   });
+
+   $("message").textContent="تم تسجيل الحجز بنجاح.";
+   $("result").classList.remove("hidden");
+   $("myNumber").textContent="انتظار";
+   $("name").value="";
+   $("phone").value="";
+
+  }catch(error){
+   $("message").textContent="تعذر تسجيل الحجز: "+error.message;
+  }finally{
+   $("bookButton").disabled=!dayOpen;
+  }
+ };
+
+}
+
+/* تسجيل دخول الأدمن */
+if(adminRoute){
+
+ $("adminLogin").onclick=async()=>{
+
+  const email=$("adminEmail").value.trim();
+  const password=$("adminPassword").value;
+
+  if(!email||!password){
+   $("adminMessage").textContent="اكتب البريد وكلمة المرور.";
+   return;
+  }
+
+  $("adminLogin").disabled=true;
+
+  try{
+   await signInWithEmailAndPassword(auth,email,password);
+  }catch(error){
+   $("adminMessage").textContent="تعذر تسجيل الدخول: "+error.message;
+  }finally{
+   $("adminLogin").disabled=false;
+  }
+ };
+
+}
+
+/* التحقق من صلاحيات الإدارة */
 onAuthStateChanged(auth,async user=>{
+
+ if(!adminRoute)return;
+
  $("adminPanel").classList.add("hidden");
  isAdmin=false;
 
@@ -252,9 +400,13 @@ onAuthStateChanged(auth,async user=>{
   unsubscribe=null;
  }
 
- if(!user)return;
+ if(!user){
+  $("adminLoginSection").classList.remove("hidden");
+  return;
+ }
 
  try{
+
   const adminRef=doc(db,"admins",user.email);
   const adminSnap=await getDoc(adminRef);
 
@@ -266,20 +418,16 @@ onAuthStateChanged(auth,async user=>{
 
   isAdmin=true;
 
-  if(adminRoute){
-   $("adminLoginSection").classList.add("hidden");
-   $("adminPanel").classList.remove("hidden");
-  }
+  $("adminLoginSection").classList.add("hidden");
+  $("adminPanel").classList.remove("hidden");
 
-  $("adminMessage").textContent="تم تسجيل دخول الأدمن.";
-
-  const q=query(collection(db,"bookings"),orderBy("createdAt","desc"));
+  const q=query(collection(db,"bookings"),orderBy("createdAt","asc"));
 
   unsubscribe=onSnapshot(q,snapshot=>{
    bookings=snapshot.docs.map(d=>({id:d.id,...d.data()}));
    renderBookings();
   },error=>{
-   $("adminMessage").textContent="خطأ في تحميل الحجوزات: "+error.message;
+   $("adminMessagePanel").textContent="خطأ في تحميل الحجوزات: "+error.message;
   });
 
   updateDayButtons();
@@ -290,58 +438,96 @@ onAuthStateChanged(auth,async user=>{
  }
 });
 
-async function renderBookings(){
+/* عرض الحجوزات */
+function renderBookings(){
+
+ if(!isAdmin)return;
+
  const today=bookings.filter(b=>b.date===localDate());
+
+ const bookingNumbers=getBookingNumbers(today);
+
  $("total").textContent=today.length;
 
  const current=today.find(b=>b.status==="current");
  const waiting=today.filter(b=>b.status==="waiting");
+
+ $("adminWaiting").textContent=waiting.length;
 
  $("adminCurrent").textContent=
   current?current.queueNumber+" - "+current.name:"لا يوجد";
 
  $("adminBookings").innerHTML="";
 
- today.forEach(b=>{
+ const sorted=[...today].sort(sortByBookingTime);
+
+ sorted.forEach(b=>{
+
   const div=document.createElement("div");
   div.className="booking";
 
-  const title=document.createElement("strong");
+  const number=document.createElement("div");
+  number.className="booking-number";
+  number.textContent=bookingNumbers[b.id];
+
+  const info=document.createElement("div");
+  info.className="booking-info";
+
+  const title=document.createElement("div");
+  title.className="booking-name";
   title.textContent=b.name;
 
   const details=document.createElement("div");
-  details.textContent=
-   "الموبايل: "+b.phone+
-   " | الدور: "+(b.queueNumber||"لم يحدد")+
-   " | الحالة: "+b.status;
+  details.className="booking-details";
+  details.textContent="الموبايل: "+b.phone;
 
-  div.append(title,details);
+  const status=document.createElement("div");
+  status.className="status";
+  status.textContent=
+   b.status==="waiting"?"في الانتظار":
+   b.status==="current"?"الدور الحالي":
+   b.status==="completed"?"تم الانتهاء":
+   b.status==="cancelled"?"ملغي":
+   b.status==="ended"?"انتهى اليوم":b.status;
+
+  info.append(title,details,status);
+  div.append(number,info);
 
   if(b.status==="waiting"||b.status==="current"){
+
    const cancelButton=document.createElement("button");
    cancelButton.className="danger";
-   cancelButton.textContent="إلغاء الحجز";
+   cancelButton.textContent="إلغاء";
+
    cancelButton.onclick=()=>cancelBooking(b.id,b.name);
+
    div.appendChild(cancelButton);
   }
 
   $("adminBookings").appendChild(div);
+
  });
 
  try{
+
   await setDoc(publicStatusRef(),{
    date:localDate(),
    currentNumber:current?current.queueNumber:0,
    waitingCount:waiting.length,
    updatedAt:serverTimestamp()
   },{merge:true});
+
  }catch(error){
-  $("adminMessage").textContent="تعذر تحديث حالة الدور العامة: "+error.message;
+  $("adminMessagePanel").textContent=
+   "تعذر تحديث حالة الدور العامة: "+error.message;
  }
 }
 
+/* إلغاء الحجز */
 async function cancelBooking(bookingId,customerName){
+
  if(!isAdmin)return;
+
  if(!confirm("هل تريد إلغاء حجز "+customerName+"؟"))return;
 
  try{
@@ -354,18 +540,22 @@ async function cancelBooking(bookingId,customerName){
  }
 }
 
+/* بدء اليوم */
 $("startButton").onclick=async()=>{
+
  if(!isAdmin)return;
+
  if(dayOpen){
   alert("اليوم مفتوح بالفعل.");
   return;
  }
 
- if(!confirm("هل تريد بدء اليوم وفتح الحجوزات للعملاء؟"))return;
+ if(!confirm("هل تريد بدء اليوم وفتح الحجوزات؟"))return;
 
  $("startButton").disabled=true;
 
  try{
+
   await setDoc(publicStatusRef(),{
    date:localDate(),
    isOpen:true,
@@ -375,7 +565,8 @@ $("startButton").onclick=async()=>{
    updatedAt:serverTimestamp()
   },{merge:true});
 
-  alert("تم بدء اليوم وفتح الحجوزات بنجاح.");
+  alert("تم بدء اليوم وفتح الحجوزات.");
+
  }catch(error){
   alert("تعذر بدء اليوم: "+error.message);
  }finally{
@@ -383,17 +574,18 @@ $("startButton").onclick=async()=>{
  }
 };
 
+/* العميل التالي حسب رقم الحجز */
 $("nextButton").onclick=async()=>{
+
  if(!isAdmin||!dayOpen)return;
 
  const today=bookings.filter(b=>b.date===localDate());
+
  const current=today.find(b=>b.status==="current");
 
- const waiting=today.filter(b=>b.status==="waiting").sort((a,b)=>{
-  const ta=a.createdAt?.seconds||0;
-  const tb=b.createdAt?.seconds||0;
-  return ta-tb;
- });
+ const waiting=today
+  .filter(b=>b.status==="waiting")
+  .sort(sortByBookingTime);
 
  if(!waiting.length){
   alert("لا توجد حجوزات انتظار.");
@@ -405,7 +597,9 @@ $("nextButton").onclick=async()=>{
  const next=waiting[0];
 
  try{
+
   await runTransaction(db,async transaction=>{
+
    const statusRef=publicStatusRef();
    const statusSnap=await transaction.get(statusRef);
 
@@ -413,7 +607,10 @@ $("nextButton").onclick=async()=>{
     throw new Error("اليوم مغلق. لا يمكن تحريك الدور.");
    }
 
-   const number=Math.max(1,Number(statusSnap.data().nextNumber)||1);
+   const number=Math.max(
+    1,
+    Number(statusSnap.data().nextNumber)||1
+   );
 
    if(current){
     transaction.update(doc(db,"bookings",current.id),{
@@ -434,13 +631,17 @@ $("nextButton").onclick=async()=>{
     nextNumber:number+1,
     updatedAt:serverTimestamp()
    },{merge:true});
+
   });
+
  }catch(error){
   alert("تعذر تحديث الدور: "+error.message);
  }
 };
 
+/* إنهاء اليوم */
 $("endButton").onclick=async()=>{
+
  if(!isAdmin||!dayOpen)return;
 
  if(!confirm("هل تريد إنهاء اليوم وإغلاق الحجوزات؟"))return;
@@ -449,9 +650,11 @@ $("endButton").onclick=async()=>{
  $("endButton").disabled=true;
 
  try{
+
   const today=bookings.filter(b=>b.date===localDate());
 
   for(const b of today){
+
    if(b.status==="waiting"||b.status==="current"){
     await updateDoc(doc(db,"bookings",b.id),{
      status:"ended"
@@ -468,7 +671,8 @@ $("endButton").onclick=async()=>{
    updatedAt:serverTimestamp()
   },{merge:true});
 
-  alert("تم إنهاء اليوم وإغلاق الحجوزات. لن يستطيع العملاء الحجز حتى تبدأ اليوم مرة أخرى.");
+  alert("تم إنهاء اليوم وإغلاق الحجوزات.");
+
  }catch(error){
   alert("تعذر إنهاء اليوم: "+error.message);
  }finally{
@@ -476,6 +680,7 @@ $("endButton").onclick=async()=>{
  }
 };
 
+/* تسجيل الخروج */
 $("logoutButton").onclick=async()=>{
  await signOut(auth);
  location.hash="";
