@@ -49,8 +49,10 @@ footer{padding:25px;color:#777}
 .booking button{width:auto;min-width:75px;padding:10px;margin:0;font-size:12px}
 #adminLoginSection{max-width:450px;margin:25px auto}
 #adminPanel{text-align:center}
-#adminBookings{margin-top:15px}
+#adminBookings,#archiveBookings{margin-top:15px}
 .admin-divider{border-top:1px solid #493b22;margin-top:24px;padding-top:20px}
+.archive-box{border:1px solid #514329;border-radius:14px;padding:15px;margin-top:15px}
+.empty-message{color:#999;padding:20px;font-size:14px}
 body.admin-mode #customerArea{display:none!important}
 body.admin-mode footer{display:none}
 
@@ -159,6 +161,16 @@ body.admin-mode footer{display:none}
   <p class="note">رقم الحجز هو ترتيب تسجيل العميل</p>
   <div id="adminBookings"></div>
  </div>
+
+ <div class="admin-divider">
+  <h3 class="section-title">مراجعة الحجوزات السابقة</h3>
+  <button id="archiveButton" class="secondary">عرض حجوزات امبارح</button>
+
+  <div id="archiveBox" class="archive-box hidden">
+   <h3 class="section-title" id="archiveTitle">حجوزات اليوم السابق</h3>
+   <div id="archiveBookings"></div>
+  </div>
+ </div>
 </section>
 
 </main>
@@ -188,7 +200,7 @@ import {
 import {
  getFirestore,collection,doc,getDoc,getDocs,
  onSnapshot,serverTimestamp,updateDoc,setDoc,
- runTransaction,query,where
+ runTransaction,query,where,writeBatch
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -213,12 +225,19 @@ let unsubscribe=null;
 let statusUnsubscribe=null;
 let isAdmin=false;
 let dayOpen=false;
+let archiveVisible=false;
+let cleanupDoneForDate="";
 
-function localDate(){
+function localDate(date=new Date()){
+ return date.getFullYear()+"-"+
+ String(date.getMonth()+1).padStart(2,"0")+"-"+
+ String(date.getDate()).padStart(2,"0");
+}
+
+function yesterdayDate(){
  const d=new Date();
- return d.getFullYear()+"-"+
- String(d.getMonth()+1).padStart(2,"0")+"-"+
- String(d.getDate()).padStart(2,"0");
+ d.setDate(d.getDate()-1);
+ return localDate(d);
 }
 
 function publicStatusRef(){
@@ -292,6 +311,7 @@ function listenPublicStatus(){
   }
 
   updateDayButtons();
+  renderBookings();
 
  },error=>{
 
@@ -444,6 +464,115 @@ if(adminRoute){
  };
 }
 
+/* حذف الحجوزات الأقدم من أمس */
+async function cleanupOldBookings(){
+
+ if(!isAdmin)return;
+
+ const todayKey=localDate();
+ if(cleanupDoneForDate===todayKey)return;
+
+ cleanupDoneForDate=todayKey;
+
+ const cutoff=yesterdayDate();
+
+ const oldBookings=bookings.filter(b=>
+  typeof b.date==="string" && b.date<cutoff
+ );
+
+ if(!oldBookings.length)return;
+
+ try{
+
+  for(let i=0;i<oldBookings.length;i+=450){
+
+   const batch=writeBatch(db);
+   const group=oldBookings.slice(i,i+450);
+
+   group.forEach(b=>{
+    batch.delete(doc(db,"bookings",b.id));
+   });
+
+   await batch.commit();
+  }
+
+ }catch(error){
+  cleanupDoneForDate="";
+  $("adminMessagePanel").textContent=
+   "تعذر تنظيف الحجوزات القديمة: "+error.message;
+ }
+}
+
+/* عرض قائمة حجوزات امبارح */
+function renderArchive(){
+
+ const previousDate=yesterdayDate();
+
+ $("archiveTitle").textContent="حجوزات يوم "+previousDate;
+ $("archiveBookings").innerHTML="";
+
+ const previousBookings=bookings
+  .filter(b=>b.date===previousDate)
+  .sort(sortByBookingTime);
+
+ if(!previousBookings.length){
+  $("archiveBookings").innerHTML=
+   '<div class="empty-message">لا توجد حجوزات محفوظة لليوم السابق.</div>';
+  return;
+ }
+
+ const numbers=getBookingNumbers(previousBookings);
+
+ previousBookings.forEach(b=>{
+
+  const div=document.createElement("div");
+  div.className="booking";
+
+  const number=document.createElement("div");
+  number.className="booking-number";
+  number.textContent=numbers[b.id];
+
+  const info=document.createElement("div");
+  info.className="booking-info";
+
+  const title=document.createElement("div");
+  title.className="booking-name";
+  title.textContent=b.name;
+
+  const details=document.createElement("div");
+  details.className="booking-details";
+  details.textContent="الموبايل: "+b.phone;
+
+  const status=document.createElement("div");
+  status.className="status";
+
+  status.textContent=
+   b.status==="waiting"?"في الانتظار":
+   b.status==="current"?"الدور الحالي":
+   b.status==="completed"?"تم الانتهاء":
+   b.status==="cancelled"?"ملغي":
+   b.status==="ended"?"انتهى اليوم":b.status;
+
+  info.append(title,details,status);
+  div.append(number,info);
+
+  $("archiveBookings").appendChild(div);
+ });
+}
+
+$("archiveButton").onclick=()=>{
+
+ archiveVisible=!archiveVisible;
+
+ $("archiveBox").classList.toggle("hidden",!archiveVisible);
+
+ $("archiveButton").textContent=archiveVisible
+  ?"إخفاء حجوزات امبارح"
+  :"عرض حجوزات امبارح";
+
+ if(archiveVisible)renderArchive();
+};
+
 /* التحقق من الأدمن */
 onAuthStateChanged(auth,async user=>{
 
@@ -481,6 +610,10 @@ onAuthStateChanged(auth,async user=>{
   unsubscribe=onSnapshot(collection(db,"bookings"),snapshot=>{
    bookings=snapshot.docs.map(d=>({id:d.id,...d.data()}));
    renderBookings();
+   cleanupOldBookings();
+
+   if(archiveVisible)renderArchive();
+
   },error=>{
    $("adminMessagePanel").textContent=
     "خطأ في تحميل الحجوزات: "+error.message;
@@ -494,7 +627,7 @@ onAuthStateChanged(auth,async user=>{
  }
 });
 
-/* عرض الحجوزات */
+/* عرض الحجوزات الحالية */
 async function renderBookings(){
 
  if(!isAdmin)return;
@@ -505,11 +638,13 @@ async function renderBookings(){
  const current=today.find(b=>b.status==="current");
  const waiting=today.filter(b=>b.status==="waiting");
 
- $("total").textContent=today.length;
- $("adminWaiting").textContent=waiting.length;
+ $("total").textContent=dayOpen?today.length:0;
+ $("adminWaiting").textContent=dayOpen?waiting.length:0;
 
  $("adminCurrent").textContent=
-  current?current.queueNumber+" - "+current.name:"قيد انتظار العميل";
+  dayOpen&&current
+   ?current.queueNumber+" - "+current.name
+   :"قيد انتظار العميل";
 
  $("adminBookings").innerHTML="";
 
@@ -561,12 +696,14 @@ async function renderBookings(){
   $("adminBookings").appendChild(div);
  });
 
+ if(archiveVisible)renderArchive();
+
  try{
 
   await setDoc(publicStatusRef(),{
    date:localDate(),
-   currentNumber:current?current.queueNumber:0,
-   waitingCount:waiting.length,
+   currentNumber:dayOpen&&current?current.queueNumber:0,
+   waitingCount:dayOpen?waiting.length:0,
    updatedAt:serverTimestamp()
   },{merge:true});
 
@@ -712,7 +849,6 @@ $("nextButton").onclick=async()=>{
     }
    }
 
-   // إنهاء العميل الجاري وتحرير رقم هاتفه
    if(current&&currentSnap&&currentSnap.exists()&&
       currentSnap.data().status==="current"){
 
@@ -727,7 +863,6 @@ $("nextButton").onclick=async()=>{
     }
    }
 
-   // لو مفيش عميل جديد، نصفر الدور الجاري
    if(!next){
 
     transaction.set(statusRef,{
@@ -741,7 +876,6 @@ $("nextButton").onclick=async()=>{
     return;
    }
 
-   // بدء العميل التالي
    const number=Math.max(
     1,
     Number(statusSnap.data().nextNumber)||1
@@ -837,7 +971,14 @@ $("endButton").onclick=async()=>{
    });
   }
 
-  alert("تم إنهاء اليوم وتحرير أرقام العملاء.");
+  $("total").textContent=0;
+  $("adminWaiting").textContent=0;
+  $("adminCurrent").textContent="قيد انتظار العميل";
+
+  $("current").textContent="--";
+  $("waitingCount").textContent=0;
+
+  alert("تم إنهاء اليوم وتصفير الإجمالي وتحرير أرقام العملاء.");
 
  }catch(error){
   alert("تعذر إنهاء اليوم: "+error.message);
