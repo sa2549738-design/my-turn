@@ -58,7 +58,6 @@ footer{padding:25px;color:#777}
  <p>انتظر تحديد رقم دورك من الإدارة.</p>
 </section>
 
-<!-- دخول الإدارة يظهر فقط عند فتح الرابط السري -->
 <section class="card hidden" id="adminLoginSection">
  <h2>دخول الإدارة</h2>
  <input id="adminEmail" type="email" placeholder="البريد الإلكتروني">
@@ -83,7 +82,7 @@ footer{padding:25px;color:#777}
 
 </main>
 
-<footer>MY TURN ©️ 2026</footer>
+<footer>MY TURN © 2026</footer>
 
 <script type="module">
 
@@ -100,7 +99,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
- apiKey:"AIzaSyAeYh8Dcjj0VN2Y-BBGhuh42xgG_tKg6U",
+ apiKey:"AIzaSyB2Ad869TgopFD2_uoTT_-CXRNRespXLLU",
  authDomain:"golden-cut-6d357.firebaseapp.com",
  projectId:"golden-cut-6d357",
  storageBucket:"golden-cut-6d357.firebasestorage.app",
@@ -114,7 +113,6 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 
-// رابط الإدارة السري
 const adminRoute=location.hash==="#admin";
 $("adminLoginSection").classList.toggle("hidden",!adminRoute);
 
@@ -144,20 +142,13 @@ function updateDayButtons(){
 }
 
 function listenPublicStatus(){
-
- if(statusUnsubscribe){
-  statusUnsubscribe();
- }
+ if(statusUnsubscribe)statusUnsubscribe();
 
  statusUnsubscribe=onSnapshot(publicStatusRef(),snapshot=>{
-
   const data=snapshot.exists()?snapshot.data():{};
-
   dayOpen=data.isOpen===true;
 
-  $("current").textContent=
-   data.currentNumber>0?data.currentNumber:"--";
-
+  $("current").textContent=data.currentNumber>0?data.currentNumber:"--";
   $("waitingCount").textContent=data.waitingCount||0;
 
   $("publicMessage").textContent=dayOpen
@@ -169,7 +160,6 @@ function listenPublicStatus(){
    :"الحجوزات مغلقة حاليًا، انتظر بدء اليوم.";
 
   updateDayButtons();
-
  },error=>{
   dayOpen=false;
   $("publicMessage").textContent="تعذر تحميل حالة الحجوزات.";
@@ -185,7 +175,6 @@ $("phone").addEventListener("input",()=>{
 });
 
 $("bookButton").onclick=async()=>{
-
  if(!dayOpen){
   $("message").textContent="الحجوزات مغلقة حاليًا.";
   return;
@@ -207,7 +196,6 @@ $("bookButton").onclick=async()=>{
  $("bookButton").disabled=true;
 
  try{
-
   const statusSnap=await getDoc(publicStatusRef());
 
   if(!statusSnap.exists()||statusSnap.data().isOpen!==true){
@@ -239,9 +227,7 @@ $("bookButton").onclick=async()=>{
  }
 };
 
-// دخول الإدارة
 $("adminLogin").onclick=async()=>{
-
  const email=$("adminEmail").value.trim();
  const password=$("adminPassword").value;
 
@@ -257,9 +243,7 @@ $("adminLogin").onclick=async()=>{
  }
 };
 
-// التحقق من حساب الأدمن
 onAuthStateChanged(auth,async user=>{
-
  $("adminPanel").classList.add("hidden");
  isAdmin=false;
 
@@ -271,7 +255,6 @@ onAuthStateChanged(auth,async user=>{
  if(!user)return;
 
  try{
-
   const adminRef=doc(db,"admins",user.email);
   const adminSnap=await getDoc(adminRef);
 
@@ -283,7 +266,6 @@ onAuthStateChanged(auth,async user=>{
 
   isAdmin=true;
 
-  // لا تظهر لوحة الإدارة إلا من الرابط السري
   if(adminRoute){
    $("adminLoginSection").classList.add("hidden");
    $("adminPanel").classList.remove("hidden");
@@ -309,9 +291,7 @@ onAuthStateChanged(auth,async user=>{
 });
 
 async function renderBookings(){
-
  const today=bookings.filter(b=>b.date===localDate());
-
  $("total").textContent=today.length;
 
  const current=today.find(b=>b.status==="current");
@@ -323,7 +303,6 @@ async function renderBookings(){
  $("adminBookings").innerHTML="";
 
  today.forEach(b=>{
-
   const div=document.createElement("div");
   div.className="booking";
 
@@ -350,25 +329,19 @@ async function renderBookings(){
  });
 
  try{
-
   await setDoc(publicStatusRef(),{
    date:localDate(),
    currentNumber:current?current.queueNumber:0,
    waitingCount:waiting.length,
    updatedAt:serverTimestamp()
   },{merge:true});
-
  }catch(error){
-  $("adminMessage").textContent=
-   "تعذر تحديث حالة الدور العامة: "+error.message;
+  $("adminMessage").textContent="تعذر تحديث حالة الدور العامة: "+error.message;
  }
 }
 
-// إلغاء الحجز
 async function cancelBooking(bookingId,customerName){
-
  if(!isAdmin)return;
-
  if(!confirm("هل تريد إلغاء حجز "+customerName+"؟"))return;
 
  try{
@@ -381,11 +354,8 @@ async function cancelBooking(bookingId,customerName){
  }
 }
 
-// بدء اليوم
 $("startButton").onclick=async()=>{
-
  if(!isAdmin)return;
-
  if(dayOpen){
   alert("اليوم مفتوح بالفعل.");
   return;
@@ -396,7 +366,6 @@ $("startButton").onclick=async()=>{
  $("startButton").disabled=true;
 
  try{
-
   await setDoc(publicStatusRef(),{
    date:localDate(),
    isOpen:true,
@@ -407,7 +376,6 @@ $("startButton").onclick=async()=>{
   },{merge:true});
 
   alert("تم بدء اليوم وفتح الحجوزات بنجاح.");
-
  }catch(error){
   alert("تعذر بدء اليوم: "+error.message);
  }finally{
@@ -415,13 +383,10 @@ $("startButton").onclick=async()=>{
  }
 };
 
-// زر التالي
 $("nextButton").onclick=async()=>{
-
  if(!isAdmin||!dayOpen)return;
 
  const today=bookings.filter(b=>b.date===localDate());
-
  const current=today.find(b=>b.status==="current");
 
  const waiting=today.filter(b=>b.status==="waiting").sort((a,b)=>{
@@ -440,9 +405,7 @@ $("nextButton").onclick=async()=>{
  const next=waiting[0];
 
  try{
-
   await runTransaction(db,async transaction=>{
-
    const statusRef=publicStatusRef();
    const statusSnap=await transaction.get(statusRef);
 
@@ -450,10 +413,7 @@ $("nextButton").onclick=async()=>{
     throw new Error("اليوم مغلق. لا يمكن تحريك الدور.");
    }
 
-   const number=Math.max(
-    1,
-    Number(statusSnap.data().nextNumber)||1
-   );
+   const number=Math.max(1,Number(statusSnap.data().nextNumber)||1);
 
    if(current){
     transaction.update(doc(db,"bookings",current.id),{
@@ -474,17 +434,13 @@ $("nextButton").onclick=async()=>{
     nextNumber:number+1,
     updatedAt:serverTimestamp()
    },{merge:true});
-
   });
-
  }catch(error){
   alert("تعذر تحديث الدور: "+error.message);
  }
 };
 
-// إنهاء اليوم
 $("endButton").onclick=async()=>{
-
  if(!isAdmin||!dayOpen)return;
 
  if(!confirm("هل تريد إنهاء اليوم وإغلاق الحجوزات؟"))return;
@@ -493,17 +449,13 @@ $("endButton").onclick=async()=>{
  $("endButton").disabled=true;
 
  try{
-
   const today=bookings.filter(b=>b.date===localDate());
 
   for(const b of today){
-
    if(b.status==="waiting"||b.status==="current"){
-
     await updateDoc(doc(db,"bookings",b.id),{
      status:"ended"
     });
-
    }
   }
 
@@ -517,7 +469,6 @@ $("endButton").onclick=async()=>{
   },{merge:true});
 
   alert("تم إنهاء اليوم وإغلاق الحجوزات. لن يستطيع العملاء الحجز حتى تبدأ اليوم مرة أخرى.");
-
  }catch(error){
   alert("تعذر إنهاء اليوم: "+error.message);
  }finally{
