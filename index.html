@@ -17,8 +17,9 @@ main{max-width:850px;margin:24px auto;padding:15px}
 h2{color:#d8b15c;margin-top:0}
 .number{font-size:55px;font-weight:bold;color:#d8b15c}
 input{width:100%;padding:15px;margin:8px 0;border:1px solid #51452f;border-radius:10px;background:#292929;color:white;font-size:16px}
-button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:10px;background:#d8b15c;color:#111;font-size:15px;font-weight:bold;cursor:pointer}
+button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:10px;background:#d8b15c;color:#111;font-size:15px;font-weight:bold;cursor:pointer;transition:.2s}
 button:disabled{opacity:.4;cursor:not-allowed}
+button:not(:disabled):active{transform:scale(.98)}
 .secondary{background:#333;color:white}
 .danger{background:#8c3434;color:white}
 .hidden{display:none!important}
@@ -35,8 +36,132 @@ footer{padding:25px;color:#777}
 .stat-card{background:#222;border:1px solid #514329;border-radius:14px;padding:16px}
 .stat-label{color:#aaa;font-size:13px}
 .stat-value{font-size:27px;color:#d8b15c;font-weight:bold;margin-top:8px}
-.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.actions button{margin:0}
+
+/* تصميم منطقة التحكم الجديدة */
+.control-layout{
+ display:grid;
+ grid-template-columns:1fr;
+ gap:18px;
+ margin:24px 0;
+}
+
+.next-action-card{
+ background:linear-gradient(145deg,#29251c,#1d1b17);
+ border:1px solid #806638;
+ border-radius:18px;
+ padding:22px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:12px;
+}
+
+.control-heading{
+ color:#d8b15c;
+ font-size:17px;
+ font-weight:bold;
+ margin:0;
+}
+
+.control-description{
+ color:#999;
+ font-size:12px;
+ margin:0;
+}
+
+.next-button{
+ width:170px;
+ height:170px;
+ margin:8px auto 0;
+ border-radius:20px;
+ background:linear-gradient(145deg,#f0ce7b,#c49a43);
+ color:#17130b;
+ font-size:23px;
+ font-weight:900;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:12px;
+ box-shadow:0 8px 25px rgba(216,177,92,.16);
+ border:2px solid #f5d994;
+}
+
+.next-button:before{
+ content:"➜";
+ font-size:38px;
+ line-height:1;
+}
+
+.next-button:disabled{
+ opacity:.35;
+ box-shadow:none;
+}
+
+.day-control-card{
+ background:#202020;
+ border:1px solid #393329;
+ border-radius:16px;
+ padding:18px;
+}
+
+.day-control-heading{
+ text-align:right;
+ color:#ddd;
+ font-size:15px;
+ font-weight:bold;
+ margin:0 0 14px;
+}
+
+.day-buttons{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+
+.day-button{
+ margin:0;
+ min-height:58px;
+ border-radius:12px;
+ font-size:14px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+}
+
+.start-button{
+ background:#245b3b;
+ color:#e5ffe9;
+ border:1px solid #36794f;
+}
+
+.end-button{
+ background:#702e2e;
+ color:#fff0f0;
+ border:1px solid #984747;
+}
+
+.account-control{
+ display:flex;
+ justify-content:flex-start;
+}
+
+.logout-button{
+ width:auto;
+ min-width:180px;
+ margin:0;
+ padding:13px 20px;
+ background:#292929;
+ color:#bbb;
+ border:1px solid #444;
+ border-radius:10px;
+}
+
+.admin-divider{border-top:1px solid #493b22;margin-top:24px;padding-top:20px}
+.archive-box{border:1px solid #514329;border-radius:14px;padding:15px;margin-top:15px}
+.empty-message{color:#999;padding:20px;font-size:14px}
 .section-title{color:#d8b15c;text-align:right;font-size:19px;margin:10px 0 18px}
 .booking{display:flex;align-items:center;gap:12px;background:#252525;border:1px solid #393329;padding:13px;margin:10px 0;border-radius:13px;text-align:right}
 .booking-info{flex:1;min-width:0}
@@ -48,11 +173,9 @@ footer{padding:25px;color:#777}
 #adminLoginSection{max-width:450px;margin:25px auto}
 #adminPanel{text-align:center}
 #adminBookings,#archiveBookings{margin-top:15px}
-.admin-divider{border-top:1px solid #493b22;margin-top:24px;padding-top:20px}
-.archive-box{border:1px solid #514329;border-radius:14px;padding:15px;margin-top:15px}
-.empty-message{color:#999;padding:20px;font-size:14px}
 body.admin-mode #customerArea{display:none!important}
 body.admin-mode footer{display:none}
+
 @media(max-width:550px){
  main{padding:10px}
  .card{padding:18px}
@@ -62,10 +185,15 @@ body.admin-mode footer{display:none}
  .stat-card{padding:12px 5px}
  .stat-value{font-size:22px}
  .stat-label{font-size:11px}
- .actions{grid-template-columns:1fr 1fr}
  .booking{gap:7px;padding:10px}
  .booking-number{min-width:39px;height:39px;font-size:18px}
  .booking button{min-width:65px;padding:8px 4px}
+ .next-action-card{padding:20px 12px}
+ .next-button{width:145px;height:145px;font-size:21px}
+ .day-buttons{gap:8px}
+ .day-button{font-size:12px;padding:12px 5px;min-height:55px}
+ .logout-button{width:100%}
+ .account-control{width:100%}
 }
 </style>
 </head>
@@ -141,11 +269,27 @@ body.admin-mode footer{display:none}
   <div class="stat-value" id="adminCurrent">قيد انتظار العميل</div>
  </div>
 
- <div class="actions">
-  <button id="startButton">بدء اليوم وفتح الحجز</button>
-  <button id="nextButton">العميل التالي</button>
-  <button id="endButton" class="danger">إنهاء اليوم</button>
-  <button id="logoutButton" class="secondary">تسجيل الخروج</button>
+ <!-- منطقة التحكم الجديدة -->
+ <div class="control-layout">
+
+  <div class="next-action-card">
+   <p class="control-heading">إدارة الدور</p>
+   <p class="control-description">اضغط عند انتهاء العميل الحالي لاستدعاء التالي</p>
+   <button id="nextButton" class="next-button">العميل التالي</button>
+  </div>
+
+  <div class="day-control-card">
+   <p class="day-control-heading">إدارة اليوم والحجوزات</p>
+   <div class="day-buttons">
+    <button id="startButton" class="day-button start-button">▶ بدء اليوم</button>
+    <button id="endButton" class="day-button end-button">■ إنهاء اليوم</button>
+   </div>
+  </div>
+
+  <div class="account-control">
+   <button id="logoutButton" class="logout-button">↪ تسجيل الخروج</button>
+  </div>
+
  </div>
 
  <p id="adminMessagePanel" class="note"></p>
@@ -231,7 +375,6 @@ function yesterdayDate(){
  return localDate(d);
 }
 
-/* تاريخ حذف الحجز: منتصف الليل بعد يومين */
 function bookingExpiryTimestamp(){
  const expires=new Date();
  expires.setHours(0,0,0,0);
@@ -315,7 +458,6 @@ function listenPublicStatus(){
 
 listenPublicStatus();
 
-/* الحجز ومنع تكرار الرقم */
 if(!adminRoute){
  $("phone").addEventListener("input",()=>{
   $("phone").value=$("phone").value.replace(/\D/g,"").slice(0,11);
@@ -360,7 +502,6 @@ if(!adminRoute){
    const bookingRef=doc(collection(db,"bookings"));
    const lockRef=phoneLockRef(phone);
    const statusRef=publicStatusRef();
-
    const expiresAt=bookingExpiryTimestamp();
 
    await runTransaction(db,async transaction=>{
@@ -419,7 +560,6 @@ if(!adminRoute){
  };
 }
 
-/* تسجيل دخول الإدارة */
 if(adminRoute){
  $("adminLogin").onclick=async()=>{
   const email=$("adminEmail").value.trim();
@@ -442,7 +582,6 @@ if(adminRoute){
  };
 }
 
-/* حذف الحجوزات الأقدم من أمس عند فتح الإدارة */
 async function cleanupOldBookings(){
  if(!isAdmin)return;
 
@@ -471,7 +610,6 @@ async function cleanupOldBookings(){
  }
 }
 
-/* عرض حجوزات امبارح */
 function renderArchive(){
  const previousDate=yesterdayDate();
  $("archiveTitle").textContent="حجوزات يوم "+previousDate;
@@ -532,7 +670,6 @@ $("archiveButton").onclick=()=>{
  if(archiveVisible)renderArchive();
 };
 
-/* التحقق من الأدمن */
 onAuthStateChanged(auth,async user=>{
  if(!adminRoute)return;
 
@@ -581,7 +718,6 @@ onAuthStateChanged(auth,async user=>{
  }
 });
 
-/* عرض الحجوزات الحالية */
 async function renderBookings(){
  if(!isAdmin)return;
 
@@ -658,7 +794,6 @@ async function renderBookings(){
  }
 }
 
-/* إلغاء الحجز وتحرير الرقم */
 async function cancelBooking(bookingId,customerName){
  if(!isAdmin)return;
  if(!confirm("هل تريد إلغاء حجز "+customerName+"؟"))return;
@@ -692,7 +827,6 @@ async function cancelBooking(bookingId,customerName){
  }
 }
 
-/* بدء اليوم */
 $("startButton").onclick=async()=>{
  if(!isAdmin)return;
  if(dayOpen){
@@ -720,7 +854,6 @@ $("startButton").onclick=async()=>{
  }
 };
 
-/* العميل التالي */
 $("nextButton").onclick=async()=>{
  if(!isAdmin||!dayOpen)return;
 
@@ -820,7 +953,6 @@ $("nextButton").onclick=async()=>{
  }
 };
 
-/* إنهاء اليوم */
 $("endButton").onclick=async()=>{
  if(!isAdmin||!dayOpen)return;
  if(!confirm("هل تريد إنهاء اليوم وإغلاق الحجوزات؟"))return;
@@ -889,7 +1021,6 @@ $("endButton").onclick=async()=>{
  }
 };
 
-/* تسجيل الخروج */
 $("logoutButton").onclick=async()=>{
  await signOut(auth);
  window.location.hash="";
