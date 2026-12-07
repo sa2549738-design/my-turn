@@ -165,6 +165,12 @@ body.admin-mode footer{display:none}
   <h3 class="section-title">قائمة الحجوزات</h3>
   <p class="note">رقم الحجز هو ترتيب تسجيل العميل</p>
   <div id="adminBookings"></div>
+
+  <!-- زر حذف الحجوزات المنتهية والملغية -->
+  <button id="cleanupBookingsButton" class="danger">
+   حذف الحجوزات المنتهية والملغية
+  </button>
+  <p class="note">سيتم الاحتفاظ بالعميل الحالي وكل العملاء المنتظرين.</p>
  </div>
 
  <div class="admin-divider">
@@ -197,7 +203,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import {
  getFirestore,collection,doc,getDoc,getDocs,onSnapshot,
- serverTimestamp,runTransaction,query,where,Timestamp
+ serverTimestamp,runTransaction,query,where,Timestamp,writeBatch
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig={
@@ -216,7 +222,6 @@ const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 const adminRoute=window.__adminRoute;
 
-/* تسجيل خروج إجباري عند فتح رابط الإدارة */
 if(adminRoute){
  try{
   await signOut(auth);
@@ -236,6 +241,7 @@ let activeDate=localDate();
 let nextBusy=false;
 let startBusy=false;
 let endBusy=false;
+let cleanupBusy=false;
 
 function localDate(date=new Date()){
  return date.getFullYear()+"-"+
@@ -280,6 +286,7 @@ function updateDayButtons(){
  $("startButton").disabled=dayOpen||startBusy;
  $("nextButton").disabled=!dayOpen||nextBusy;
  $("endButton").disabled=!dayOpen||endBusy;
+ $("cleanupBookingsButton").disabled=cleanupBusy;
 }
 
 function listenPublicStatus(){
@@ -335,10 +342,8 @@ function listenAdminBookings(){
   $("adminMessagePanel").textContent=
    "خطأ في تحميل الحجوزات: "+error.message;
  });
-
 }
 
-/* تحديث المنتظرين فقط - بدون query داخل transaction */
 async function reconcilePublicCounts(){
  if(!isAdmin)return;
 
@@ -510,7 +515,7 @@ window.addEventListener("focus",refreshForDateChange);
 listenPublicStatus();
 scheduleMidnightRefresh();
 
-/* التحقق من موقع العميل - الإضافة الجديدة فقط */
+/* التحقق من موقع العميل */
 const SHOP_LAT = 30.2035990;
 const SHOP_LNG = 31.2522542;
 const BOOKING_RADIUS_METERS = 15;
@@ -589,9 +594,7 @@ if(!adminRoute){
   $("message").textContent="جاري تحديد موقعك...";
 
   try{
-   /* تحديد موقع العميل */
    const position=await getCustomerLocation();
-
    const customerLat=position.coords.latitude;
    const customerLng=position.coords.longitude;
    const accuracy=position.coords.accuracy;
@@ -602,7 +605,6 @@ if(!adminRoute){
     );
    }
 
-   /* حساب المسافة من المحل */
    const distance=distanceInMeters(
     customerLat,
     customerLng,
@@ -628,10 +630,14 @@ if(!adminRoute){
 
    await runTransaction(db,async transaction=>{
     const statusSnap=await transaction.get(statusRef);
-    await transaction.get(lockRef);
+    const lockSnap=await transaction.get(lockRef);
 
     if(!statusSnap.exists()||statusSnap.data().isOpen!==true){
      throw new Error("الحجوزات مغلقة حاليًا.");
+    }
+
+    if(lockSnap.exists()){
+     throw new Error("رقم الموبايل لديه حجز نشط بالفعل.");
     }
 
     transaction.set(bookingRef,{
@@ -658,10 +664,7 @@ if(!adminRoute){
 
   }catch(error){
    console.error(error);
-   $("message").textContent=
-    error.message.includes("الحجوزات مغلقة")
-     ?error.message
-     :error.message||"تعذر الحجز. حاول مرة أخرى.";
+   $("message").textContent=error.message||"تعذر الحجز. حاول مرة أخرى.";
   }finally{
    $("bookButton").disabled=!dayOpen;
   }
@@ -828,7 +831,7 @@ $("startButton").onclick=async()=>{
  }
 };
 
-/* العميل التالي - إصلاح قراءة الحجوزات */
+/* العميل التالي */
 $("nextButton").onclick=async()=>{
  if(!isAdmin||!dayOpen||nextBusy)return;
 
@@ -840,7 +843,6 @@ $("nextButton").onclick=async()=>{
  try{
   const statusRef=publicStatusRef();
 
-  /* الاستعلام خارج المعاملة */
   const todayQuery=query(
    collection(db,"bookings"),
    where("date","==",localDate())
@@ -873,7 +875,6 @@ $("nextButton").onclick=async()=>{
   let resultMessage="";
 
   await runTransaction(db,async transaction=>{
-   /* كل القراءات تتم قبل الكتابة */
    const statusSnap=await transaction.get(statusRef);
 
    if(!statusSnap.exists()||statusSnap.data().isOpen!==true){
@@ -893,7 +894,6 @@ $("nextButton").onclick=async()=>{
     nextSnap=await transaction.get(next.ref);
    }
 
-   /* التأكد أن الحجوزات لم تتغير منذ جلبها */
    if(current&&(!currentSnap.exists()||currentSnap.data().status!=="current")){
     throw new Error("تغير الحجز الحالي. حدّث الصفحة وحاول مرة أخرى.");
    }
@@ -902,7 +902,6 @@ $("nextButton").onclick=async()=>{
     throw new Error("تغير حجز العميل التالي. حاول مرة أخرى.");
    }
 
-   /* إنهاء العميل الحالي */
    if(current){
     transaction.update(current.ref,{
      status:"completed",
@@ -914,7 +913,6 @@ $("nextButton").onclick=async()=>{
     }
    }
 
-   /* لا يوجد عميل تالٍ */
    if(!next){
     transaction.set(statusRef,{
      date:localDate(),
@@ -928,7 +926,6 @@ $("nextButton").onclick=async()=>{
     return;
    }
 
-   /* استدعاء العميل التالي */
    const number=Math.max(
     1,
     Number(statusSnap.data().nextNumber)||1
@@ -1064,6 +1061,139 @@ $("endButton").onclick=async()=>{
 
  }finally{
   endBusy=false;
+  updateDayButtons();
+ }
+};
+
+/* حذف الحجوزات المنتهية والملغية فقط */
+$("cleanupBookingsButton").onclick=async()=>{
+ if(!isAdmin||cleanupBusy)return;
+
+ const firstConfirm=confirm(
+  "سيتم حذف جميع الحجوزات المنتهية والملغية من قاعدة البيانات، بما فيها الأرشيف.\n\n" +
+  "لن يتم حذف العميل الحالي أو أي عميل منتظر.\n\nهل تريد المتابعة؟"
+ );
+
+ if(!firstConfirm)return;
+
+ const secondConfirm=confirm(
+  "تأكيد نهائي: هل أنت متأكد من حذف كل الحجوزات المنتهية والملغية نهائيًا؟"
+ );
+
+ if(!secondConfirm)return;
+
+ cleanupBusy=true;
+ updateDayButtons();
+ $("adminMessagePanel").textContent="جاري حذف الحجوزات المنتهية والملغية...";
+
+ try{
+  const completedQuery=query(
+   collection(db,"bookings"),
+   where("status","in",["completed","cancelled"])
+  );
+
+  const oldBookingsSnap=await getDocs(completedQuery);
+
+  if(oldBookingsSnap.empty){
+   $("adminMessagePanel").textContent="لا توجد حجوزات منتهية أو ملغية للحذف.";
+   return;
+  }
+
+  const oldDocs=oldBookingsSnap.docs;
+
+  /*
+   * نجمع أرقام الحجوزات المراد حذفها حسب رقم الهاتف،
+   * حتى لا نحذف قفلًا يخص حجزًا نشطًا أحدث بنفس الرقم.
+   */
+  const bookingIdsByPhone=new Map();
+
+  oldDocs.forEach(bookingDoc=>{
+   const data=bookingDoc.data();
+   if(!data.phone)return;
+
+   if(!bookingIdsByPhone.has(data.phone)){
+    bookingIdsByPhone.set(data.phone,new Set());
+   }
+
+   bookingIdsByPhone.get(data.phone).add(bookingDoc.id);
+  });
+
+  /*
+   * قراءة أقفال الهواتف مرة واحدة لكل رقم.
+   */
+  const lockChecks=await Promise.all(
+   [...bookingIdsByPhone.entries()].map(async([phone,ids])=>{
+    const lockRef=phoneLockRef(phone);
+    const lockSnap=await getDoc(lockRef);
+
+    if(lockSnap.exists()&&ids.has(lockSnap.data().bookingId)){
+     return lockRef;
+    }
+
+    return null;
+   })
+  );
+
+  const locksToDelete=lockChecks.filter(Boolean);
+
+  /*
+   * الحذف على دفعات لتجنب حد Firestore البالغ 500 عملية
+   * في الدفعة الواحدة.
+   */
+  const chunkSize=200;
+
+  for(let i=0;i<oldDocs.length;i+=chunkSize){
+   const docsChunk=oldDocs.slice(i,i+chunkSize);
+   const batch=writeBatch(db);
+
+   docsChunk.forEach(bookingDoc=>{
+    batch.delete(bookingDoc.ref);
+   });
+
+   /*
+    * حذف أقفال الهواتف التي تشير فعلًا إلى الحجوزات المحذوفة فقط.
+    */
+   const idsInChunk=new Set(docsChunk.map(d=>d.id));
+
+   locksToDelete.forEach(lockRef=>{
+    const phone=lockRef.id;
+    const idsForPhone=bookingIdsByPhone.get(phone);
+
+    if(idsForPhone&&[...idsForPhone].some(id=>idsInChunk.has(id))){
+     batch.delete(lockRef);
+    }
+   });
+
+   await batch.commit();
+  }
+
+  $("adminMessagePanel").textContent=
+   "تم حذف "+oldDocs.length+
+   " حجز منتهٍ أو ملغي. تم الاحتفاظ بكل الحجوزات النشطة والمنتظرة.";
+
+  /*
+   * تحديث أعداد الانتظار بعد الحذف.
+   * قائمة الحجوزات ستُحدّث تلقائيًا من onSnapshot،
+   * وأرقام العرض ستُعاد حسب الأقدم فالأحدث.
+   */
+  await reconcilePublicCounts();
+
+  alert(
+   "تم الحذف بنجاح.\n" +
+   "عدد الحجوزات المحذوفة: "+oldDocs.length+
+   "\nتم الاحتفاظ بالعميل الحالي وكل المنتظرين."
+  );
+
+ }catch(error){
+  console.error("cleanupBookings:",error);
+
+  $("adminMessagePanel").textContent=
+   "تعذر إكمال الحذف: "+error.message;
+
+  alert("حدث خطأ أثناء الحذف: "+error.message);
+
+ }finally{
+  cleanupBusy=false;
   updateDayButtons();
  }
 };
