@@ -142,7 +142,7 @@ body.admin-mode footer{display:none}
 
  <div class="stat-card" style="margin-bottom:18px">
   <div class="stat-label">العميل الجاري</div>
-  <div class="stat-value" id="adminCurrent">لا يوجد</div>
+  <div class="stat-value" id="adminCurrent">قيد انتظار العميل</div>
  </div>
 
  <div class="actions">
@@ -341,7 +341,6 @@ if(!adminRoute){
 
   try{
 
-   // فحص الحجوزات النشطة القديمة التي قد لا يكون لها قفل
    const oldBookings=query(
     collection(db,"bookings"),
     where("phone","==",phone),
@@ -510,7 +509,7 @@ async function renderBookings(){
  $("adminWaiting").textContent=waiting.length;
 
  $("adminCurrent").textContent=
-  current?current.queueNumber+" - "+current.name:"لا يوجد";
+  current?current.queueNumber+" - "+current.name:"قيد انتظار العميل";
 
  $("adminBookings").innerHTML="";
 
@@ -652,7 +651,7 @@ $("startButton").onclick=async()=>{
  }
 };
 
-/* العميل التالي وتحرير رقم العميل السابق */
+/* العميل التالي وإنهاء آخر عميل */
 $("nextButton").onclick=async()=>{
 
  if(!isAdmin||!dayOpen)return;
@@ -664,14 +663,18 @@ $("nextButton").onclick=async()=>{
   .filter(b=>b.status==="waiting")
   .sort(sortByBookingTime);
 
- if(!waiting.length){
-  alert("لا توجد حجوزات انتظار.");
+ if(!current&&!waiting.length){
+  alert("لا يوجد عملاء في الانتظار أو عميل جارٍ.");
   return;
  }
 
- if(!confirm("تأكيد الانتقال للعميل التالي؟"))return;
+ const message=waiting.length
+  ?"تأكيد الانتقال للعميل التالي؟"
+  :"لا يوجد عميل بعد الحالي. هل تريد إنهاء العميل الجاري؟";
 
- const next=waiting[0];
+ if(!confirm(message))return;
+
+ const next=waiting.length?waiting[0]:null;
 
  try{
 
@@ -684,13 +687,6 @@ $("nextButton").onclick=async()=>{
     throw new Error("اليوم مغلق. لا يمكن تحريك الدور.");
    }
 
-   const nextRef=doc(db,"bookings",next.id);
-   const nextSnap=await transaction.get(nextRef);
-
-   if(!nextSnap.exists()||nextSnap.data().status!=="waiting"){
-    throw new Error("الحجز التالي لم يعد في الانتظار. حدّث الصفحة وحاول مرة أخرى.");
-   }
-
    let currentRef=null;
    let currentSnap=null;
    let currentLockRef=null;
@@ -699,13 +695,26 @@ $("nextButton").onclick=async()=>{
    if(current){
     currentRef=doc(db,"bookings",current.id);
     currentSnap=await transaction.get(currentRef);
+
     currentLockRef=phoneLockRef(current.phone);
     currentLockSnap=await transaction.get(currentLockRef);
    }
 
-   const number=Math.max(1,Number(statusSnap.data().nextNumber)||1);
+   let nextRef=null;
+   let nextSnap=null;
 
-   if(current&&currentSnap&&currentSnap.exists()&&currentSnap.data().status==="current"){
+   if(next){
+    nextRef=doc(db,"bookings",next.id);
+    nextSnap=await transaction.get(nextRef);
+
+    if(!nextSnap.exists()||nextSnap.data().status!=="waiting"){
+     throw new Error("الحجز التالي لم يعد في الانتظار. حدّث الصفحة وحاول مرة أخرى.");
+    }
+   }
+
+   // إنهاء العميل الجاري وتحرير رقم هاتفه
+   if(current&&currentSnap&&currentSnap.exists()&&
+      currentSnap.data().status==="current"){
 
     transaction.update(currentRef,{
      status:"completed",
@@ -717,6 +726,26 @@ $("nextButton").onclick=async()=>{
      transaction.delete(currentLockRef);
     }
    }
+
+   // لو مفيش عميل جديد، نصفر الدور الجاري
+   if(!next){
+
+    transaction.set(statusRef,{
+     date:localDate(),
+     isOpen:true,
+     currentNumber:0,
+     waitingCount:0,
+     updatedAt:serverTimestamp()
+    },{merge:true});
+
+    return;
+   }
+
+   // بدء العميل التالي
+   const number=Math.max(
+    1,
+    Number(statusSnap.data().nextNumber)||1
+   );
 
    transaction.update(nextRef,{
     status:"current",
@@ -733,6 +762,11 @@ $("nextButton").onclick=async()=>{
    },{merge:true});
 
   });
+
+  if(!next){
+   $("adminMessagePanel").textContent=
+    "تم إنهاء آخر عميل. قيد انتظار العميل.";
+  }
 
  }catch(error){
   alert("تعذر تحديث الدور: "+error.message);
@@ -751,7 +785,6 @@ $("endButton").onclick=async()=>{
 
  try{
 
-  // إغلاق الحجز أولًا لمنع استقبال حجوزات جديدة
   await runTransaction(db,async transaction=>{
 
    const statusRef=publicStatusRef();
