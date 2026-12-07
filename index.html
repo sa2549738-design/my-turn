@@ -166,9 +166,9 @@ body.admin-mode footer{display:none}
   <p class="note">رقم الحجز هو ترتيب تسجيل العميل</p>
   <div id="adminBookings"></div>
 
-  <!-- زر حذف الحجوزات المنتهية والملغية -->
-  <button id="cleanupBookingsButton" class="danger">
-   حذف الحجوزات المنتهية والملغية
+  <!-- زر حذف حجوزات اليوم فقط -->
+  <button id="cleanupBookingsButton" class="danger" style="width:auto;padding:8px 12px;font-size:13px;margin:8px auto;display:block">
+   حذف حجوزات اليوم المنتهية والملغية
   </button>
   <p class="note">سيتم الاحتفاظ بالعميل الحالي وكل العملاء المنتظرين.</p>
  </div>
@@ -1065,37 +1065,38 @@ $("endButton").onclick=async()=>{
  }
 };
 
-/* حذف الحجوزات المنتهية والملغية فقط */
+/* حذف الحجوزات المنتهية والملغية لليوم الحالي فقط */
 $("cleanupBookingsButton").onclick=async()=>{
  if(!isAdmin||cleanupBusy)return;
 
  const firstConfirm=confirm(
-  "سيتم حذف جميع الحجوزات المنتهية والملغية من قاعدة البيانات، بما فيها الأرشيف.\n\n" +
-  "لن يتم حذف العميل الحالي أو أي عميل منتظر.\n\nهل تريد المتابعة؟"
+  "سيتم حذف الحجوزات المنتهية والملغية الخاصة باليوم الحالي فقط.\n\n" +
+  "لن يتم حذف أي حجز من الأيام السابقة، ولن يتم حذف العميل الحالي أو أي عميل منتظر.\n\nهل تريد المتابعة؟"
  );
 
  if(!firstConfirm)return;
 
  const secondConfirm=confirm(
-  "تأكيد نهائي: هل أنت متأكد من حذف كل الحجوزات المنتهية والملغية نهائيًا؟"
+  "تأكيد نهائي: سيتم حذف الحجوزات المنتهية والملغية لليوم الحالي فقط نهائيًا. هل أنت متأكد؟"
  );
 
  if(!secondConfirm)return;
 
  cleanupBusy=true;
  updateDayButtons();
- $("adminMessagePanel").textContent="جاري حذف الحجوزات المنتهية والملغية...";
+ $("adminMessagePanel").textContent="جاري حذف حجوزات اليوم المنتهية والملغية...";
 
  try{
   const completedQuery=query(
    collection(db,"bookings"),
+   where("date","==",localDate()),
    where("status","in",["completed","cancelled"])
   );
 
   const oldBookingsSnap=await getDocs(completedQuery);
 
   if(oldBookingsSnap.empty){
-   $("adminMessagePanel").textContent="لا توجد حجوزات منتهية أو ملغية للحذف.";
+   $("adminMessagePanel").textContent="لا توجد حجوزات منتهية أو ملغية لليوم الحالي.";
    return;
   }
 
@@ -1169,7 +1170,7 @@ $("cleanupBookingsButton").onclick=async()=>{
 
   $("adminMessagePanel").textContent=
    "تم حذف "+oldDocs.length+
-   " حجز منتهٍ أو ملغي. تم الاحتفاظ بكل الحجوزات النشطة والمنتظرة.";
+   " حجز منتهي أو ملغي لليوم الحالي. تم الاحتفاظ بكل الحجوزات النشطة والمنتظرة وحجوزات الأيام السابقة.";
 
   /*
    * تحديث أعداد الانتظار بعد الحذف.
@@ -1181,7 +1182,7 @@ $("cleanupBookingsButton").onclick=async()=>{
   alert(
    "تم الحذف بنجاح.\n" +
    "عدد الحجوزات المحذوفة: "+oldDocs.length+
-   "\nتم الاحتفاظ بالعميل الحالي وكل المنتظرين."
+   "\nتم الاحتفاظ بالعميل الحالي وكل المنتظرين وحجوزات الأيام السابقة."
   );
 
  }catch(error){
