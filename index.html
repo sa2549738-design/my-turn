@@ -70,7 +70,6 @@ footer{padding:20px;color:#777}
 
 <main>
 
-<!-- صفحة العميل -->
 <section id="customerArea">
 
  <section class="card">
@@ -128,7 +127,6 @@ footer{padding:20px;color:#777}
 
 </section>
 
-<!-- تسجيل الدخول -->
 <section id="loginArea" class="card hidden" style="max-width:460px;margin:24px auto">
  <h2>GOLDEN CUT</h2>
  <p class="note">تسجيل دخول الإدارة أو الصنايعي</p>
@@ -140,7 +138,6 @@ footer{padding:20px;color:#777}
  <p id="loginMessage" class="note"></p>
 </section>
 
-<!-- لوحة التحكم -->
 <section id="adminArea" class="card hidden">
 
  <div class="admin-top">
@@ -262,6 +259,35 @@ const db=getFirestore(app);
 
 const $=id=>document.getElementById(id);
 
+/*
+  التعديل الأساسي:
+  في صفحة العميل ننتظر Firebase Auth حتى يستعيد حالة الدخول.
+  لو فيه حساب إدارة أو صنايعي مسجل، نعمل تسجيل خروج قبل الحجز.
+*/
+let customerAuthReady=Promise.resolve(true);
+
+if(!adminRoute){
+ customerAuthReady=new Promise(resolve=>{
+  let unsubscribe=null;
+
+  unsubscribe=onAuthStateChanged(auth,async user=>{
+   if(unsubscribe)unsubscribe();
+
+   try{
+    if(user){
+     await signOut(auth);
+    }
+
+    resolve(true);
+
+   }catch(error){
+    console.error("Customer sign out error:",error);
+    resolve(false);
+   }
+  });
+ });
+}
+
 const BARBERS=[
  {
   id:"ahmed",
@@ -375,7 +401,6 @@ function listenCustomerStatuses(){
      `[data-barber="${barber.id}"]`
     );
 
-    // عرض رقم العميل الجاري لكل صنايعي
     number.textContent=
      Number(data.currentNumber)>0
       ?data.currentNumber
@@ -697,6 +722,23 @@ async function book(){
 
  try{
 
+  /*
+   ننتظر التأكد من حالة تسجيل الدخول.
+   لو كان فيه حساب إدارة أو صنايعي، يتم تسجيل خروجه
+   قبل تنفيذ معاملة الحجز.
+  */
+  const authReady=await customerAuthReady;
+
+  if(!authReady){
+   throw new Error(
+    "تعذر تجهيز جلسة العميل. أعد تحميل الصفحة وحاول مرة أخرى."
+   );
+  }
+
+  if(auth.currentUser){
+   await signOut(auth);
+  }
+
   let assignedNumber=0;
 
   await runTransaction(db,async tx=>{
@@ -766,7 +808,9 @@ async function book(){
   console.error("Booking error:",error);
 
   $("customerMessage").textContent=
-   error.message||"تعذر إتمام الحجز.";
+   error.code
+    ?`${error.message} (${error.code})`
+    :(error.message||"تعذر إتمام الحجز.");
 
  }finally{
 
