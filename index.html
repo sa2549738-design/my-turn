@@ -121,6 +121,12 @@ footer{padding:20px;color:#777}
   <input id="customerPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="رقم الموبايل المصري">
 
   <p id="customerMessage" class="note">اختار الصنايعي الأول.</p>
+
+  <!-- رقم الدور المتوقع قبل تأكيد الحجز -->
+  <p id="expectedNumber" class="my-ticket">
+   اختار الصنايعي لمعرفة رقم دورك المتوقع.
+  </p>
+
   <button id="confirmBooking" disabled>تأكيد الحجز</button>
   <div id="bookingResult" class="my-ticket"></div>
  </section>
@@ -259,11 +265,6 @@ const db=getFirestore(app);
 
 const $=id=>document.getElementById(id);
 
-/*
-  التعديل الأساسي:
-  في صفحة العميل ننتظر Firebase Auth حتى يستعيد حالة الدخول.
-  لو فيه حساب إدارة أو صنايعي مسجل، نعمل تسجيل خروج قبل الحجز.
-*/
 let customerAuthReady=Promise.resolve(true);
 
 if(!adminRoute){
@@ -351,6 +352,50 @@ function cleanListeners(){
  listeners=[];
 }
 
+/* تحديث رقم الدور المتوقع للعميل */
+function updateExpectedNumber(){
+
+ const expected=$("expectedNumber");
+ const button=$("confirmBooking");
+
+ if(!selectedBarber){
+  expected.textContent=
+   "اختار الصنايعي لمعرفة رقم دورك المتوقع.";
+  button.disabled=true;
+  return;
+ }
+
+ const status=dayStatuses[selectedBarber.id];
+
+ if(!status){
+  expected.textContent=
+   "جاري تحميل رقم الدور...";
+  button.disabled=true;
+  return;
+ }
+
+ if(status.isOpen!==true){
+  expected.textContent=
+   "الحجز مغلق مع هذا الصنايعي حاليًا.";
+  button.disabled=true;
+  return;
+ }
+
+ const nextNumber=Number(status.nextNumber);
+
+ if(!Number.isFinite(nextNumber)||nextNumber<1){
+  expected.textContent=
+   "رقم الدور غير متاح حاليًا.";
+  button.disabled=true;
+  return;
+ }
+
+ expected.textContent=
+  `رقم دورك المتوقع: ${nextNumber}`;
+
+ button.disabled=false;
+}
+
 /* اختيار الصنايعي */
 document.querySelectorAll("[data-barber]").forEach(button=>{
  button.addEventListener("click",()=>{
@@ -368,16 +413,15 @@ document.querySelectorAll("[data-barber]").forEach(button=>{
   $("customerMessage").textContent=
    "تم اختيار "+barber.name;
 
-  const status=dayStatuses[barber.id];
-
-  $("confirmBooking").disabled=
-   !status || status.isOpen!==true;
+  $("bookingResult").textContent="";
 
   document.querySelectorAll(".barber-card").forEach(card=>{
    card.style.borderColor="#705a32";
   });
 
   $("card-"+barber.id).style.borderColor="#f0cc77";
+
+  updateExpectedNumber();
  });
 });
 
@@ -401,9 +445,12 @@ function listenCustomerStatuses(){
      `[data-barber="${barber.id}"]`
     );
 
+    // قراءة رقم الدور الجاري مباشرة من publicStatus
+    const currentNumber=Number(data.currentNumber)||0;
+
     number.textContent=
-     Number(data.currentNumber)>0
-      ?data.currentNumber
+     currentNumber>0
+      ?currentNumber
       :"--";
 
     message.textContent=
@@ -413,8 +460,9 @@ function listenCustomerStatuses(){
 
     button.disabled=data.isOpen!==true;
 
+    // تحديث رقم الدور المتوقع عند اختيار هذا الصنايعي
     if(selectedBarber&&selectedBarber.id===barber.id){
-     $("confirmBooking").disabled=data.isOpen!==true;
+     updateExpectedNumber();
     }
    },
 
@@ -548,15 +596,24 @@ function renderAdmin(){
   )
   .sort(bookingSort);
 
+ const status=dayStatuses[activeBarber]||{};
+
+ /*
+  توحيد مصدر رقم الدور الجاري:
+  لوحة التحكم وصفحة العميل تقرآن currentNumber
+  من نفس وثيقة publicStatus.
+ */
+ const currentNumber=Number(status.currentNumber)||0;
+
  const current=todayList.find(
-  b=>b.status==="current"
+  b=>
+   b.status==="current" &&
+   Number(b.queueNumber)===currentNumber
  );
 
  const waiting=todayList.filter(
   b=>b.status==="waiting"
  );
-
- const status=dayStatuses[activeBarber]||{};
 
  $("dayState").textContent=
   status.isOpen?"مفتوح":"مغلق";
@@ -564,9 +621,14 @@ function renderAdmin(){
  $("totalCount").textContent=todayList.length;
  $("waitingCount").textContent=waiting.length;
 
- $("currentCustomer").textContent=current
-  ?`${current.queueNumber} - ${current.name}`
-  :"لا يوجد عميل";
+ $("currentCustomer").textContent=
+  currentNumber>0
+   ?(
+     current
+      ?`${currentNumber} - ${current.name}`
+      :`${currentNumber}`
+    )
+   :"لا يوجد عميل";
 
  $("startDay").disabled=
   !canControl(activeBarber) ||
@@ -722,11 +784,6 @@ async function book(){
 
  try{
 
-  /*
-   ننتظر التأكد من حالة تسجيل الدخول.
-   لو كان فيه حساب إدارة أو صنايعي، يتم تسجيل خروجه
-   قبل تنفيذ معاملة الحجز.
-  */
   const authReady=await customerAuthReady;
 
   if(!authReady){
@@ -799,6 +856,9 @@ async function book(){
 
   $("customerMessage").textContent=
    "احتفظ برقم دورك.";
+
+  $("expectedNumber").textContent=
+   `رقم دورك المؤكد: ${assignedNumber}`;
 
   $("customerName").value="";
   $("customerPhone").value="";
@@ -1043,6 +1103,7 @@ $("nextCustomer").onclick=async()=>{
      status:"current"
     });
 
+    // تحديث رقم الدور الجاري في نفس معاملة تغيير العميل
     tx.update(sr,{
      currentNumber:next.queueNumber,
      waitingCount:Math.max(
