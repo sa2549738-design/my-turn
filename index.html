@@ -127,7 +127,7 @@ footer{padding:20px;color:#777}
    اختار الصنايعي لمعرفة رقم دورك المتوقع.
   </p>
 
-  <button id="confirmBooking" disabled>تأكيد الحجز</button>
+  <button id="confirmBooking" disabled>احجز رقم --</button>
   <div id="bookingResult" class="my-ticket"></div>
  </section>
 
@@ -361,6 +361,8 @@ function updateExpectedNumber(){
  if(!selectedBarber){
   expected.textContent=
    "اختار الصنايعي لمعرفة رقم دورك المتوقع.";
+
+  button.textContent="احجز رقم --";
   button.disabled=true;
   return;
  }
@@ -370,6 +372,8 @@ function updateExpectedNumber(){
  if(!status){
   expected.textContent=
    "جاري تحميل رقم الدور...";
+
+  button.textContent="جاري تحميل الرقم...";
   button.disabled=true;
   return;
  }
@@ -377,6 +381,8 @@ function updateExpectedNumber(){
  if(status.isOpen!==true){
   expected.textContent=
    "الحجز مغلق مع هذا الصنايعي حاليًا.";
+
+  button.textContent="الحجز مغلق";
   button.disabled=true;
   return;
  }
@@ -386,12 +392,17 @@ function updateExpectedNumber(){
  if(!Number.isFinite(nextNumber)||nextNumber<1){
   expected.textContent=
    "رقم الدور غير متاح حاليًا.";
+
+  button.textContent="احجز رقم --";
   button.disabled=true;
   return;
  }
 
  expected.textContent=
-  `رقم دورك المتوقع: ${nextNumber}`;
+  `رقم دورك المتوقع مع ${selectedBarber.name}: ${nextNumber}`;
+
+ button.textContent=
+  `احجز رقم ${nextNumber} مع ${selectedBarber.name}`;
 
  button.disabled=false;
 }
