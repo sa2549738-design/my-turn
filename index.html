@@ -150,7 +150,9 @@ import {
  getAuth,
  signInWithEmailAndPassword,
  signOut,
- onAuthStateChanged
+ onAuthStateChanged,
+ setPersistence,
+ inMemoryPersistence
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
@@ -185,27 +187,9 @@ const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 
 const BARBERS=[
- {
-  id:"ahmed",
-  name:"أحمد سعيد",
-  username:"ahmed01",
-  email:"ahmed01@goldencut.local",
-  uid:"mPHsazXDB4h1GOPFaUFYmfUoGeR2"
- },
- {
-  id:"mohamed",
-  name:"محمد سعيد",
-  username:"mohamed02",
-  email:"mohamed02@goldencut.local",
-  uid:"vui7LoPXlAhzbmtJn4fYh9mZGAT2"
- },
- {
-  id:"karim",
-  name:"كريم أحمد",
-  username:"karim03",
-  email:"karim03@goldencut.local",
-  uid:"MzOsDzILYtdSRP5QWiM9BRKN0CG2"
- }
+ {id:"ahmed",name:"أحمد سعيد",username:"ahmed01",email:"ahmed01@goldencut.local",uid:"mPHsazXDB4h1GOPFaUFYmfUoGeR2"},
+ {id:"mohamed",name:"محمد سعيد",username:"mohamed02",email:"mohamed02@goldencut.local",uid:"vui7LoPXlAhzbmtJn4fYh9mZGAT2"},
+ {id:"karim",name:"كريم أحمد",username:"karim03",email:"karim03@goldencut.local",uid:"MzOsDzILYtdSRP5QWiM9BRKN0CG2"}
 ];
 
 const adminRoute=window.__adminRoute;
@@ -296,8 +280,8 @@ function showCustomerCards(){
    number.textContent=Number(d.currentNumber)>0?d.currentNumber:"--";
    msg.textContent=d.isOpen?"الحجز مفتوح":"الحجز مغلق";
    btn.disabled=!d.isOpen;
-  },()=>{
-   msg.textContent="تعذر تحميل الحالة";
+  },err=>{
+   msg.textContent="تعذر تحميل الحالة: "+(err.code||err.message);
    btn.disabled=true;
   });
 
@@ -460,7 +444,7 @@ function listenAdminData(){
   allBookings=snap.docs.map(d=>({id:d.id,...d.data()}));
   renderAdmin();
  },err=>{
-  setMessage("خطأ تحميل الحجوزات: "+err.message);
+  setMessage("خطأ تحميل الحجوزات: "+(err.code||"")+" "+err.message);
  }));
 
  BARBERS.forEach(b=>{
@@ -468,7 +452,6 @@ function listenAdminData(){
    dayStatuses[b.id]=snap.exists()?snap.data():{};
    renderAdmin();
   },err=>console.error(err)));
- });
 }
 
 async function book(){
@@ -545,17 +528,16 @@ async function book(){
   $("bookingResult").textContent=
    `تم الحجز مع ${b.name} — رقم دورك ${assigned}`;
 
-  $("customerMessage").textContent=
-   "احتفظ برقم دورك.";
-
+  $("customerMessage").textContent="احتفظ برقم دورك.";
   $("customerName").value="";
   $("customerPhone").value="";
 
  }catch(e){
-  $("customerMessage").textContent=e.message||"تعذر إتمام الحجز.";
+  console.error("BOOKING ERROR:",e);
+  $("customerMessage").textContent=
+   "الخطأ: "+(e.code||"غير معروف")+" — "+(e.message||"تعذر إتمام الحجز.");
  }finally{
-  const currentStatus=dayStatuses[selectedBarber?.id];
-  btn.disabled=!selectedBarber||!currentStatus?.isOpen;
+  btn.disabled=!selectedBarber;
  }
 }
 
@@ -610,7 +592,7 @@ async function cancelBooking(b){
   setMessage("تم إلغاء الحجز وتحرير رقم الموبايل.");
 
  }catch(e){
-  alert(e.message);
+  alert((e.code||"")+": "+e.message);
  }
 }
 
@@ -640,7 +622,7 @@ $("startDay").onclick=async()=>{
   setMessage("تم فتح الحجوزات.");
 
  }catch(e){
-  alert(e.message);
+  alert((e.code||"")+": "+e.message);
  }
 };
 
@@ -734,7 +716,7 @@ $("nextCustomer").onclick=async()=>{
   setMessage("تم تحديث الدور.");
 
  }catch(e){
-  alert(e.message);
+  alert((e.code||"")+": "+e.message);
  }finally{
   busy=false;
   renderAdmin();
@@ -803,7 +785,7 @@ $("endDay").onclick=async()=>{
   setMessage("تم إنهاء اليوم وتحرير الحجوزات النشطة.");
 
  }catch(e){
-  alert("تعذر إنهاء اليوم بالكامل: "+e.message);
+  alert("تعذر إنهاء اليوم بالكامل: "+(e.code||"")+" "+e.message);
  }finally{
   busy=false;
   renderAdmin();
@@ -821,83 +803,105 @@ $("logoutButton").onclick=async()=>{
  location.reload();
 };
 
-if(adminRoute){
+async function initialize(){
+ try{
+  // انتظار تحميل حالة Firebase القديمة ثم تسجيل الخروج منها.
+  await auth.authStateReady();
+  await signOut(auth);
 
- $("loginButton").onclick=async()=>{
-  const email=loginEmail($("loginName").value);
-  const password=$("loginPassword").value;
+  // جلسة الدخول الجديدة تظل داخل الذاكرة فقط ولا تستمر بعد إغلاق الصفحة.
+  await setPersistence(auth,inMemoryPersistence);
 
-  if(!email||!password){
-   $("loginMessage").textContent=
-    "اكتب بريد الإدارة أو اسم المستخدم الصحيح وكلمة المرور.";
-   return;
-  }
+  if(adminRoute){
 
-  $("loginButton").disabled=true;
+   $("loginButton").onclick=async()=>{
+    const email=loginEmail($("loginName").value);
+    const password=$("loginPassword").value;
 
-  try{
-   await signInWithEmailAndPassword(auth,email,password);
-  }catch(e){
-   $("loginMessage").textContent=
-    "فشل تسجيل الدخول. راجع اسم المستخدم وكلمة المرور.";
-  }finally{
-   $("loginButton").disabled=false;
-  }
- };
+    if(!email||!password){
+     $("loginMessage").textContent=
+      "اكتب بريد الإدارة أو اسم المستخدم الصحيح وكلمة المرور.";
+     return;
+    }
 
- onAuthStateChanged(auth,async user=>{
-  $("adminArea").classList.add("hidden");
+    $("loginButton").disabled=true;
 
-  if(!user){
-   $("loginArea").classList.remove("hidden");
-   cleanListeners();
-   accountRole=null;
-   return;
-  }
+    try{
+     await signInWithEmailAndPassword(auth,email,password);
+    }catch(e){
+     console.error("LOGIN ERROR:",e);
+     $("loginMessage").textContent=
+      "فشل تسجيل الدخول: "+(e.code||"")+" "+e.message;
+    }finally{
+     $("loginButton").disabled=false;
+    }
+   };
 
-  try{
-   if(user.email==="sa2549738@gmail.com"){
-    const adminSnap=await getDoc(doc(db,"admins",user.email));
+   onAuthStateChanged(auth,async user=>{
+    $("adminArea").classList.add("hidden");
 
-    if(adminSnap.exists()&&adminSnap.data().uid===user.uid){
-     accountRole="admin";
+    if(!user){
+     $("loginArea").classList.remove("hidden");
+     cleanListeners();
+     accountRole=null;
      accountBarber=null;
-     $("accountLabel").textContent="الإدارة — صلاحية كاملة";
-    }else{
-     throw new Error("تعذر التحقق من حساب الإدارة.");
+     return;
     }
 
-   }else{
-    const b=BARBERS.find(x=>x.uid===user.uid);
+    try{
+     if(user.email==="sa2549738@gmail.com"){
+      const adminSnap=await getDoc(doc(db,"admins",user.email));
 
-    if(!b){
-     throw new Error("هذا الحساب غير مسجل كإدارة أو صنايعي.");
+      if(adminSnap.exists()&&adminSnap.data().uid===user.uid){
+       accountRole="admin";
+       accountBarber=null;
+       $("accountLabel").textContent="الإدارة — صلاحية كاملة";
+      }else{
+       throw new Error("تعذر التحقق من حساب الإدارة.");
+      }
+
+     }else{
+      const b=BARBERS.find(x=>x.uid===user.uid);
+
+      if(!b){
+       throw new Error("هذا الحساب غير مسجل كإدارة أو صنايعي.");
+      }
+
+      accountRole="barber";
+      accountBarber=b.id;
+      $("accountLabel").textContent="حساب الصنايعي: "+b.name;
+     }
+
+     activeBarber=accountBarber||"ahmed";
+
+     $("loginArea").classList.add("hidden");
+     $("adminArea").classList.remove("hidden");
+
+     drawTabs();
+     listenAdminData();
+
+    }catch(e){
+     $("loginMessage").textContent=e.message;
+     await signOut(auth);
     }
-
-    accountRole="barber";
-    accountBarber=b.id;
-    $("accountLabel").textContent="حساب الصنايعي: "+b.name;
-   }
-
-   activeBarber=accountBarber||"ahmed";
-
-   $("loginArea").classList.add("hidden");
-   $("adminArea").classList.remove("hidden");
-
-   drawTabs();
-   listenAdminData();
-
-  }catch(e){
-   $("loginMessage").textContent=e.message;
-   await signOut(auth);
+   });
   }
- });
+
+  if(!adminRoute){
+   showCustomerCards();
+  }
+
+ }catch(e){
+  console.error("INITIALIZATION ERROR:",e);
+  if(adminRoute){
+   $("loginMessage").textContent="تعذر تهيئة تسجيل الدخول: "+e.message;
+  }else{
+   $("customerMessage").textContent="تعذر الاتصال بالخدمة: "+e.message;
+  }
+ }
 }
 
-if(!adminRoute){
- showCustomerCards();
-}
-
+initialize();
 </script>
 </body>
 </html>
