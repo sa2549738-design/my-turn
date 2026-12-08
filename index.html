@@ -48,6 +48,280 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .admin-top button{min-width:120px}
 footer{padding:20px;color:#777}
 .error-message{color:#ff9999;font-size:13px;line-height:1.8}
+
+/* ==================================
+   تصميم لوحة الإدارة - التصميم الأول
+   ================================== */
+
+#adminArea{
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(216,177,92,.10),transparent 48%),
+  linear-gradient(145deg,#171717,#101010 65%);
+ border:1px solid #66502b;
+ border-radius:24px;
+ padding:25px;
+ box-shadow:0 18px 55px rgba(0,0,0,.45);
+ overflow:hidden;
+}
+
+#adminArea .admin-top{
+ background:linear-gradient(110deg,#282219,#171717 75%);
+ border:1px solid #594626;
+ border-radius:18px;
+ padding:22px;
+ margin-bottom:22px;
+ text-align:right;
+}
+
+#adminArea .admin-top h2{
+ font-size:27px;
+ letter-spacing:.3px;
+ margin:0!important;
+ color:#f0cc77;
+}
+
+#adminArea #accountLabel{
+ margin:9px 0 0;
+ color:#b8a77f;
+}
+
+#adminArea #logoutButton{
+ background:#302b23;
+ color:#e7c675;
+ border:1px solid #806537;
+ border-radius:12px;
+ padding:12px 20px;
+}
+
+#adminArea #logoutButton:hover{
+ background:#463820;
+}
+
+#adminArea #barberTabs{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:12px;
+ margin:20px 0 24px;
+}
+
+#adminArea #barberTabs button{
+ min-width:0;
+ min-height:54px;
+ margin:0;
+ border:1px solid #574629;
+ border-radius:13px;
+ background:#202020;
+ color:#c8b991;
+ font-size:15px;
+ transition:.2s;
+}
+
+#adminArea #barberTabs button.selected{
+ background:linear-gradient(135deg,#e4c477,#b68b3e);
+ color:#17130c;
+ border-color:#f4d58b;
+ outline:2px solid rgba(216,177,92,.2);
+ box-shadow:0 5px 18px rgba(216,177,92,.15);
+}
+
+#adminArea .admin-grid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:14px;
+ margin:0 0 15px;
+}
+
+#adminArea .admin-grid .stat{
+ position:relative;
+ min-height:125px;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ background:linear-gradient(145deg,#29251d,#1b1b1b 75%);
+ border:1px solid #69532f;
+ border-radius:18px;
+ padding:20px 10px;
+ overflow:hidden;
+}
+
+#adminArea .admin-grid .stat:before{
+ content:"";
+ position:absolute;
+ top:0;
+ right:15%;
+ width:70%;
+ height:2px;
+ background:linear-gradient(90deg,transparent,#d8b15c,transparent);
+}
+
+#adminArea .admin-grid .stat small{
+ color:#b7aa8e;
+ font-size:13px;
+ font-weight:bold;
+}
+
+#adminArea .admin-grid .stat strong{
+ color:#f0cc77;
+ font-size:38px;
+ line-height:1.2;
+ margin-top:12px;
+ text-shadow:0 2px 15px rgba(216,177,92,.18);
+}
+
+#adminArea .admin-grid .stat:first-child strong{
+ font-size:27px;
+}
+
+#adminArea > .stat{
+ position:relative;
+ min-height:155px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ margin:15px 0 20px;
+ padding:24px;
+ border:1px solid #a17a39;
+ border-radius:20px;
+ background:
+  radial-gradient(ellipse at center,rgba(216,177,92,.15),transparent 70%),
+  linear-gradient(135deg,#302719,#1b1b1b);
+ box-shadow:inset 0 0 25px rgba(216,177,92,.04);
+}
+
+#adminArea > .stat small{
+ color:#d0bd91;
+ font-size:15px;
+ font-weight:bold;
+}
+
+#adminArea > .stat strong{
+ color:#f4d58b;
+ font-size:43px;
+ margin-top:12px;
+ text-shadow:0 0 22px rgba(216,177,92,.22);
+}
+
+#adminArea > div[style*="margin:14px"]{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:12px;
+ margin:20px 0!important;
+}
+
+#adminArea #startDay,
+#adminArea #nextCustomer,
+#adminArea #endDay{
+ width:100%;
+ min-height:52px;
+ margin:0;
+ border-radius:13px;
+ font-size:14px;
+}
+
+#adminArea #startDay{
+ background:linear-gradient(135deg,#e4c477,#b58a3d);
+ color:#17130c;
+}
+
+#adminArea #nextCustomer{
+ background:#29251d;
+ color:#f0cc77;
+ border:1px solid #806537;
+}
+
+#adminArea #endDay{
+ background:#572d2d;
+ color:#ffd0c8;
+ border:1px solid #884444;
+}
+
+#adminArea #adminMessage{
+ min-height:22px;
+ margin:14px 0 20px;
+ padding:10px;
+ border-radius:10px;
+ color:#e2c477;
+ background:rgba(216,177,92,.06);
+}
+
+#adminArea .section-title{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ margin:27px 0 14px;
+ padding-bottom:12px;
+ border-bottom:1px solid #514329;
+ color:#e8c574;
+ font-size:18px;
+}
+
+#adminArea .section-title:before{
+ content:"";
+ display:block;
+ width:4px;
+ height:23px;
+ border-radius:5px;
+ background:#d8b15c;
+}
+
+#adminArea .booking{
+ background:linear-gradient(110deg,#29251e,#202020);
+ border:1px solid #514329;
+ border-radius:14px;
+ padding:14px;
+ margin:10px 0;
+ transition:.2s;
+}
+
+#adminArea .booking:hover{
+ border-color:#a17a39;
+ background:#2b271f;
+}
+
+#adminArea .booking-name{
+ color:#f3d58e;
+ font-size:15px;
+}
+
+#adminArea .details{
+ color:#b8b0a0;
+}
+
+#adminArea .ticket{
+ background:linear-gradient(145deg,#f0d48e,#bd9146);
+ box-shadow:0 3px 12px rgba(216,177,92,.15);
+}
+
+#adminArea .booking button.danger{
+ border-radius:9px;
+ background:#713737;
+ color:#ffe0da;
+}
+
+#adminArea #toggleArchive{
+ width:100%;
+ max-width:280px;
+ background:#29251e;
+ color:#e8c574;
+ border:1px solid #806537;
+ border-radius:12px;
+ padding:13px;
+}
+
+#adminArea #archiveBookings{
+ margin-top:15px;
+ padding:10px;
+ border:1px dashed #69532f;
+ border-radius:15px;
+ background:rgba(0,0,0,.12);
+}
+
+#adminArea #todayBookings{
+ padding:4px 0;
+}
+
 @media(max-width:650px){
  .barber-grid{grid-template-columns:1fr}
  .admin-grid{gap:6px}
@@ -56,6 +330,107 @@ footer{padding:20px;color:#777}
  .booking{gap:6px;padding:9px}
  .booking button{padding:8px 6px;font-size:12px}
  .logo{font-size:32px}
+
+ #adminArea{
+  padding:13px;
+  border-radius:18px;
+ }
+
+ #adminArea .admin-top{
+  padding:16px 13px;
+  border-radius:15px;
+ }
+
+ #adminArea .admin-top h2{
+  font-size:22px;
+ }
+
+ #adminArea #logoutButton{
+  min-width:105px;
+  padding:10px;
+  font-size:12px;
+ }
+
+ #adminArea #barberTabs{
+  gap:6px;
+  margin:15px 0 18px;
+ }
+
+ #adminArea #barberTabs button{
+  padding:11px 5px;
+  min-height:48px;
+  font-size:12px;
+ }
+
+ #adminArea .admin-grid{
+  gap:7px;
+ }
+
+ #adminArea .admin-grid .stat{
+  min-height:105px;
+  padding:12px 4px;
+  border-radius:13px;
+ }
+
+ #adminArea .admin-grid .stat small{
+  font-size:11px;
+ }
+
+ #adminArea .admin-grid .stat strong{
+  font-size:29px;
+ }
+
+ #adminArea .admin-grid .stat:first-child strong{
+  font-size:21px;
+ }
+
+ #adminArea > .stat{
+  min-height:130px;
+  padding:18px 10px;
+ }
+
+ #adminArea > .stat strong{
+  font-size:36px;
+ }
+
+ #adminArea > div[style*="margin:14px"]{
+  gap:7px;
+ }
+
+ #adminArea #startDay,
+ #adminArea #nextCustomer,
+ #adminArea #endDay{
+  min-height:48px;
+  padding:10px 4px;
+  font-size:12px;
+ }
+
+ #adminArea .section-title{
+  font-size:16px;
+ }
+
+ #adminArea .booking{
+  padding:10px 7px;
+ }
+
+ #adminArea .booking-name{
+  font-size:13px;
+ }
+
+ #adminArea .details{
+  font-size:11px;
+ }
+
+ #adminArea .ticket{
+  min-width:35px;
+  height:35px;
+  font-size:16px;
+ }
+
+ #adminArea .booking button{
+  padding:8px 7px;
+  font-size:11px;
+ }
 }
 </style>
 </head>
@@ -122,7 +497,6 @@ footer{padding:20px;color:#777}
 
   <p id="customerMessage" class="note">اختار الصنايعي الأول.</p>
 
-  <!-- رقم الدور المتوقع قبل تأكيد الحجز -->
   <p id="expectedNumber" class="my-ticket">
    اختار الصنايعي لمعرفة رقم دورك المتوقع.
   </p>
@@ -352,7 +726,6 @@ function cleanListeners(){
  listeners=[];
 }
 
-/* تحديث رقم الدور المتوقع للعميل */
 function updateExpectedNumber(){
 
  const expected=$("expectedNumber");
@@ -407,7 +780,6 @@ function updateExpectedNumber(){
  button.disabled=false;
 }
 
-/* اختيار الصنايعي */
 document.querySelectorAll("[data-barber]").forEach(button=>{
  button.addEventListener("click",()=>{
   const barber=BARBERS.find(
@@ -436,7 +808,6 @@ document.querySelectorAll("[data-barber]").forEach(button=>{
  });
 });
 
-/* متابعة حالة الصنايعية وأرقام الدور */
 function listenCustomerStatuses(){
 
  BARBERS.forEach(barber=>{
@@ -456,7 +827,6 @@ function listenCustomerStatuses(){
      `[data-barber="${barber.id}"]`
     );
 
-    // قراءة رقم الدور الجاري مباشرة من publicStatus
     const currentNumber=Number(data.currentNumber)||0;
 
     number.textContent=
@@ -471,7 +841,6 @@ function listenCustomerStatuses(){
 
     button.disabled=data.isOpen!==true;
 
-    // تحديث رقم الدور المتوقع عند اختيار هذا الصنايعي
     if(selectedBarber&&selectedBarber.id===barber.id){
      updateExpectedNumber();
     }
@@ -609,11 +978,6 @@ function renderAdmin(){
 
  const status=dayStatuses[activeBarber]||{};
 
- /*
-  توحيد مصدر رقم الدور الجاري:
-  لوحة التحكم وصفحة العميل تقرآن currentNumber
-  من نفس وثيقة publicStatus.
- */
  const currentNumber=Number(status.currentNumber)||0;
 
  const current=todayList.find(
@@ -748,7 +1112,6 @@ function listenAdminData(){
  });
 }
 
-/* حجز العميل */
 async function book(){
 
  if(!selectedBarber){
@@ -971,7 +1334,6 @@ async function cancelBooking(booking){
  }
 }
 
-/* بدء اليوم */
 $("startDay").onclick=async()=>{
 
  if(!canControl(activeBarber))return;
@@ -1007,7 +1369,6 @@ $("startDay").onclick=async()=>{
  }
 };
 
-/* العميل التالي */
 $("nextCustomer").onclick=async()=>{
 
  if(!canControl(activeBarber)||busy)return;
@@ -1114,7 +1475,6 @@ $("nextCustomer").onclick=async()=>{
      status:"current"
     });
 
-    // تحديث رقم الدور الجاري في نفس معاملة تغيير العميل
     tx.update(sr,{
      currentNumber:next.queueNumber,
      waitingCount:Math.max(
@@ -1147,7 +1507,6 @@ $("nextCustomer").onclick=async()=>{
  }
 };
 
-/* إنهاء اليوم */
 $("endDay").onclick=async()=>{
 
  if(!canControl(activeBarber)||busy)return;
