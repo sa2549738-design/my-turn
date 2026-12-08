@@ -7,203 +7,166 @@
 <title>MY TURN | GOLDEN CUT</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101010;color:white;font-family:Arial;text-align:center}
+body{margin:0;background:#101010;color:#fff;font-family:Arial;text-align:center}
 header{padding:24px 15px;border-bottom:1px solid #493b22}
 .logo{font-size:38px;font-weight:900;color:#d8b15c}
 .sub,.note{color:#aaa;font-size:13px}
-main{max-width:850px;margin:24px auto;padding:15px}
-.card{background:#1b1b1b;border:1px solid #514329;border-radius:18px;padding:24px;margin-bottom:18px}
-h2{color:#d8b15c;margin-top:0}
-.number{font-size:55px;font-weight:bold;color:#d8b15c}
-input{width:100%;padding:15px;margin:8px 0;border:1px solid #51452f;border-radius:10px;background:#292929;color:white;font-size:16px}
-button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:10px;background:#d8b15c;color:#111;font-size:15px;font-weight:bold;cursor:pointer;transition:.2s}
-button:disabled{opacity:.4;cursor:not-allowed}
-button:not(:disabled):active{transform:scale(.98)}
-.secondary{background:#333;color:white}
-.danger{background:#8c3434;color:white}
+main{max-width:1000px;margin:22px auto;padding:12px}
+.card{background:#1b1b1b;border:1px solid #514329;border-radius:18px;padding:22px;margin-bottom:16px}
+h2,h3{color:#d8b15c;margin-top:0}
 .hidden{display:none!important}
-footer{padding:25px;color:#777}
-.public-board{max-width:850px;margin:22px auto}
-.board-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.board-stat{background:#222;border:1px solid #514329;border-radius:14px;padding:18px}
-.board-label{color:#aaa;font-size:14px}
-.board-number{font-size:42px;font-weight:bold;color:#d8b15c;margin-top:8px}
-.board-message{color:#aaa;font-size:13px;margin-top:18px}
-.admin-title{color:#d8b15c;font-size:25px;font-weight:bold}
-.admin-subtitle{color:#888;font-size:13px;margin-top:7px}
-.admin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
-.stat-card{background:#222;border:1px solid #514329;border-radius:14px;padding:16px}
-.stat-label{color:#aaa;font-size:13px}
-.stat-value{font-size:27px;color:#d8b15c;font-weight:bold;margin-top:8px}
-.control-layout{display:grid;grid-template-columns:1fr;gap:18px;margin:24px 0}
-.next-action-card{background:linear-gradient(145deg,#29251c,#1d1b17);border:1px solid #806638;border-radius:18px;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
-.control-heading{color:#d8b15c;font-size:17px;font-weight:bold;margin:0}
-.control-description{color:#999;font-size:12px;margin:0}
-.next-button{width:170px;height:170px;margin:8px auto 0;border-radius:20px;background:linear-gradient(145deg,#f0ce7b,#c49a43);color:#17130b;font-size:23px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-shadow:0 8px 25px rgba(216,177,92,.16);border:2px solid #f5d994}
-.next-button:before{content:"➜";font-size:38px;line-height:1}
-.day-control-card{background:#202020;border:1px solid #393329;border-radius:16px;padding:18px}
-.day-control-heading{text-align:right;color:#ddd;font-size:15px;font-weight:bold;margin:0 0 14px}
-.day-buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.day-button{margin:0;min-height:58px;border-radius:12px;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px}
-.start-button{background:#245b3b;color:#e5ffe9;border:1px solid #36794f}
-.end-button{background:#702e2e;color:#fff0f0;border:1px solid #984747}
-.account-control{display:flex;justify-content:flex-start}
-.logout-button{width:auto;min-width:180px;margin:0;padding:13px 20px;background:#292929;color:#bbb;border:1px solid #444;border-radius:10px}
-.admin-divider{border-top:1px solid #493b22;margin-top:24px;padding-top:20px}
-.archive-box{border:1px solid #514329;border-radius:14px;padding:15px;margin-top:15px}
-.empty-message{color:#999;padding:20px;font-size:14px}
-.section-title{color:#d8b15c;text-align:right;font-size:19px;margin:10px 0 18px}
-.booking{display:flex;align-items:center;gap:12px;background:#252525;border:1px solid #393329;padding:13px;margin:10px 0;border-radius:13px;text-align:right}
+input{width:100%;padding:14px;margin:7px 0;border:1px solid #51452f;border-radius:10px;background:#292929;color:#fff;font-size:16px}
+button{padding:13px 16px;margin:6px 0;border:0;border-radius:10px;background:#d8b15c;color:#111;font-size:14px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+.secondary{background:#333;color:#fff}
+.danger{background:#873838;color:#fff}
+.barber-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.barber-card{background:#202020;border:1px solid #705a32;border-radius:16px;padding:18px}
+.barber-name{font-size:20px;color:#f0cc77;font-weight:bold}
+.current-number{font-size:42px;color:#d8b15c;font-weight:bold;margin:12px 0}
+.barber-card p{color:#aaa;font-size:13px}
+.barber-card button{width:100%}
+.my-ticket{color:#9de0a8;font-weight:bold;font-size:17px;margin-top:10px}
+.selected-barber{color:#f0cc77;font-size:16px;font-weight:bold;margin:12px 0}
+.admin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{background:#242424;border:1px solid #514329;border-radius:12px;padding:14px}
+.stat small{color:#aaa}
+.stat strong{display:block;color:#d8b15c;font-size:25px;margin-top:7px}
+.booking{display:flex;align-items:center;gap:10px;background:#252525;border:1px solid #393329;padding:12px;margin:9px 0;border-radius:12px;text-align:right}
 .booking-info{flex:1;min-width:0}
-.booking-name{font-size:16px;font-weight:bold;color:white}
-.booking-details{font-size:12px;color:#aaa;overflow-wrap:anywhere;margin-top:4px}
-.booking-number{background:#d8b15c;color:#111;border-radius:10px;min-width:45px;height:45px;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:bold}
-.status{font-size:12px;color:#d8b15c;margin-top:4px}
-.booking button{width:auto;min-width:75px;padding:10px;margin:0;font-size:12px}
-#adminLoginSection{max-width:450px;margin:25px auto}
-#adminPanel{text-align:center}
-#adminBookings,#archiveBookings{margin-top:15px}
-body.admin-mode #customerArea{display:none!important}
-body.admin-mode footer{display:none}
-@media(max-width:550px){
- main{padding:10px}.card{padding:18px}.logo{font-size:32px}
- .board-number{font-size:35px}.admin-grid{gap:7px}
- .stat-card{padding:12px 5px}.stat-value{font-size:22px}
- .stat-label{font-size:11px}.booking{gap:7px;padding:10px}
- .booking-number{min-width:39px;height:39px;font-size:18px}
- .booking button{min-width:65px;padding:8px 4px}
- .next-action-card{padding:20px 12px}
- .next-button{width:145px;height:145px;font-size:21px}
- .day-buttons{gap:8px}.day-button{font-size:12px;padding:12px 5px;min-height:55px}
- .logout-button{width:100%}.account-control{width:100%}
+.booking-name{font-weight:bold}
+.details{font-size:12px;color:#aaa;margin-top:5px;overflow-wrap:anywhere;line-height:1.7}
+.ticket{background:#d8b15c;color:#111;border-radius:9px;min-width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:19px}
+.booking button{margin:0;padding:9px 11px}
+.section-title{text-align:right;color:#d8b15c;margin:20px 0 12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:130px}
+.selected{outline:2px solid #fff}
+.admin-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.admin-top button{min-width:120px}
+footer{padding:20px;color:#777}
+@media(max-width:650px){
+.barber-grid{grid-template-columns:1fr}
+.admin-grid{gap:6px}
+.stat{padding:10px 4px}
+.stat strong{font-size:20px}
+.booking{gap:6px;padding:9px}
+.booking button{padding:8px 6px;font-size:12px}
+.logo{font-size:32px}
 }
 </style>
 </head>
 <body>
+
 <header>
- <div class="logo">MY TURN</div>
- <p class="sub">YOUR TURN, YOUR STYLE</p>
- <p class="sub">GOLDEN CUT BARBERSHOP</p>
+<div class="logo">MY TURN</div>
+<p class="sub">YOUR TURN, YOUR STYLE</p>
+<p class="sub">GOLDEN CUT BARBERSHOP</p>
 </header>
 
 <main>
-<section class="card public-board" id="currentBoard">
- <h2>الدور الحالي</h2>
- <div class="board-grid">
-  <div class="board-stat">
-   <div class="board-label">رقم الدور الجاري</div>
-   <div class="board-number" id="current">--</div>
-  </div>
-  <div class="board-stat">
-   <div class="board-label">عدد المنتظرين</div>
-   <div class="board-number" id="waitingCount">0</div>
-  </div>
- </div>
- <p class="board-message" id="publicMessage">جاري تحميل حالة الدور...</p>
-</section>
 
 <section id="customerArea">
  <section class="card">
-  <h2>احجز دورك</h2>
-  <input id="name" placeholder="اسم العميل" maxlength="60">
-  <input id="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="رقم الموبايل المصري">
-  <button id="bookButton" disabled>احجز دورك</button>
-  <p class="note" id="message">الحجوزات مغلقة حاليًا.</p>
+  <h2>اختار الصنايعي واحجز دورك</h2>
+  <p class="note">كل صنايعي له أرقام انتظار مستقلة</p>
+  <div class="barber-grid" id="barberCards"></div>
  </section>
- <section class="card hidden" id="result">
-  <h2>تم تسجيل طلبك</h2>
-  <div class="number">انتظار</div>
-  <p>انتظر تحديد رقم دورك من الإدارة.</p>
+
+ <section class="card">
+  <h2>بيانات الحجز</h2>
+  <div id="selectedBarberLabel" class="selected-barber">لم يتم اختيار الصنايعي بعد</div>
+  <input id="customerName" maxlength="60" placeholder="اسم العميل">
+  <input id="customerPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="رقم الموبايل المصري">
+  <p id="customerMessage" class="note">اختار الصنايعي الأول.</p>
+  <button id="confirmBooking" disabled>تأكيد الحجز</button>
+  <div id="bookingResult" class="my-ticket"></div>
  </section>
 </section>
 
-<section class="card hidden" id="adminLoginSection">
- <div class="admin-title">GOLDEN CUT</div>
- <p class="admin-subtitle">تسجيل دخول الإدارة</p>
- <input id="adminEmail" type="email" placeholder="البريد الإلكتروني">
- <input id="adminPassword" type="password" placeholder="كلمة المرور">
- <button id="adminLogin">تسجيل الدخول</button>
- <p id="adminMessage" class="note"></p>
+<section id="loginArea" class="card hidden" style="max-width:460px;margin:24px auto">
+ <h2>GOLDEN CUT</h2>
+ <p class="note">تسجيل دخول الإدارة أو الصنايعي</p>
+ <input id="loginName" placeholder="البريد الإلكتروني أو اسم المستخدم">
+ <input id="loginPassword" type="password" placeholder="كلمة المرور">
+ <button id="loginButton">تسجيل الدخول</button>
+ <p id="loginMessage" class="note"></p>
 </section>
 
-<section class="card hidden" id="adminPanel">
- <div class="admin-title">لوحة الإدارة</div>
- <p class="admin-subtitle">GOLDEN CUT BARBERSHOP</p>
+<section id="adminArea" class="card hidden">
+ <div class="admin-top">
+  <div>
+   <h2 style="margin:0">لوحة التحكم</h2>
+   <p id="accountLabel" class="note"></p>
+  </div>
+  <button id="logoutButton" class="secondary">تسجيل الخروج</button>
+ </div>
+
+ <div class="tabs" id="barberTabs"></div>
 
  <div class="admin-grid">
-  <div class="stat-card"><div class="stat-label">حالة اليوم</div><div class="stat-value" id="dayState">مغلق</div></div>
-  <div class="stat-card"><div class="stat-label">إجمالي الحجوزات</div><div class="stat-value" id="total">0</div></div>
-  <div class="stat-card"><div class="stat-label">المنتظرين</div><div class="stat-value" id="adminWaiting">0</div></div>
+  <div class="stat"><small>حالة اليوم</small><strong id="dayState">مغلق</strong></div>
+  <div class="stat"><small>إجمالي الحجوزات</small><strong id="totalCount">0</strong></div>
+  <div class="stat"><small>المنتظرون</small><strong id="waitingCount">0</strong></div>
  </div>
 
- <div class="stat-card" style="margin-bottom:18px">
-  <div class="stat-label">العميل الجاري</div>
-  <div class="stat-value" id="adminCurrent">لا يوجد عميل حالي</div>
+ <div class="stat">
+  <small>الدور الجاري</small>
+  <strong id="currentCustomer">لا يوجد</strong>
  </div>
 
- <div class="control-layout">
-  <div class="next-action-card">
-   <p class="control-heading">إدارة الدور</p>
-   <p class="control-description">اضغط عند انتهاء العميل الحالي لاستدعاء التالي</p>
-   <button id="nextButton" class="next-button">العميل التالي</button>
-  </div>
-  <div class="day-control-card">
-   <p class="day-control-heading">إدارة اليوم والحجوزات</p>
-   <div class="day-buttons">
-    <button id="startButton" class="day-button start-button">▶ بدء اليوم</button>
-    <button id="endButton" class="day-button end-button">■ إنهاء اليوم</button>
-   </div>
-  </div>
-  <div class="account-control">
-   <button id="logoutButton" class="logout-button">↪ تسجيل الخروج</button>
-  </div>
+ <div style="margin:14px 0">
+  <button id="startDay">▶ بدء اليوم</button>
+  <button id="nextCustomer">العميل التالي</button>
+  <button id="endDay" class="danger">إنهاء اليوم</button>
  </div>
 
- <p id="adminMessagePanel" class="note"></p>
+ <p id="adminMessage" class="note"></p>
 
- <div class="admin-divider">
-  <h3 class="section-title">قائمة الحجوزات</h3>
-  <p class="note">رقم الحجز هو ترتيب تسجيل العميل</p>
-  <div id="adminBookings"></div>
+ <h3 class="section-title">حجوزات الصنايعي المحدد</h3>
+ <div id="todayBookings"></div>
 
-  <!-- زر حذف حجوزات اليوم فقط -->
-  <button id="cleanupBookingsButton" class="danger" style="width:auto;padding:8px 12px;font-size:13px;margin:8px auto;display:block">
-   حذف حجوزات اليوم المنتهية والملغية
-  </button>
-  <p class="note">سيتم الاحتفاظ بالعميل الحالي وكل العملاء المنتظرين.</p>
- </div>
-
- <div class="admin-divider">
-  <h3 class="section-title">مراجعة الحجوزات السابقة</h3>
-  <button id="archiveButton" class="secondary">عرض حجوزات امبارح</button>
-  <div id="archiveBox" class="archive-box hidden">
-   <h3 class="section-title" id="archiveTitle">حجوزات اليوم السابق</h3>
-   <div id="archiveBookings"></div>
-  </div>
- </div>
+ <h3 class="section-title">أرشيف امبارح</h3>
+ <button id="toggleArchive" class="secondary">عرض / إخفاء الأرشيف</button>
+ <div id="archiveBookings" class="hidden"></div>
 </section>
+
 </main>
+
 <footer>MY TURN © 2026</footer>
 
 <script>
-window.__adminRoute =
- location.hash.toLowerCase().replace(/\/$/,"")==="#admin";
-
+window.__adminRoute=location.hash.toLowerCase().replace(/\/$/,"")==="#admin";
 if(window.__adminRoute){
- document.body.classList.add("admin-mode");
- document.getElementById("customerArea")?.classList.add("hidden");
- document.getElementById("adminLoginSection")?.classList.remove("hidden");
+ document.getElementById("customerArea").classList.add("hidden");
+ document.getElementById("loginArea").classList.remove("hidden");
 }
 </script>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
 import {
- getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged
+ getAuth,
+ signInWithEmailAndPassword,
+ signOut,
+ onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
 import {
- getFirestore,collection,doc,getDoc,getDocs,onSnapshot,
- serverTimestamp,runTransaction,query,where,Timestamp,writeBatch
+ getFirestore,
+ collection,
+ doc,
+ getDoc,
+ getDocs,
+ onSnapshot,
+ query,
+ where,
+ runTransaction,
+ serverTimestamp,
+ Timestamp,
+ writeBatch,
+ deleteDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig={
@@ -220,599 +183,452 @@ const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
+
+const BARBERS=[
+ {
+  id:"ahmed",
+  name:"أحمد سعيد",
+  username:"ahmed01",
+  email:"ahmed01@goldencut.local",
+  uid:"mPHsazXDB4h1GOPFaUFYmfUoGeR2"
+ },
+ {
+  id:"mohamed",
+  name:"محمد سعيد",
+  username:"mohamed02",
+  email:"mohamed02@goldencut.local",
+  uid:"vui7LoPXlAhzbmtJn4fYh9mZGAT2"
+ },
+ {
+  id:"karim",
+  name:"كريم أحمد",
+  username:"karim03",
+  email:"karim03@goldencut.local",
+  uid:"MzOsDzILYtdSRP5QWiM9BRKN0CG2"
+ }
+];
+
 const adminRoute=window.__adminRoute;
 
-if(adminRoute){
- try{
-  await signOut(auth);
- }catch(error){
-  console.error("Admin signout:",error);
- }
-}
+const today=()=>{
+ const d=new Date();
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+};
 
-let bookings=[];
-let unsubscribe=null;
-let statusUnsubscribe=null;
-let isAdmin=false;
-let dayOpen=false;
-let archiveVisible=false;
-let midnightTimer=null;
-let activeDate=localDate();
-let nextBusy=false;
-let startBusy=false;
-let endBusy=false;
-let cleanupBusy=false;
-
-function localDate(date=new Date()){
- return date.getFullYear()+"-"+
- String(date.getMonth()+1).padStart(2,"0")+"-"+
- String(date.getDate()).padStart(2,"0");
-}
-function yesterdayDate(){
+const yesterday=()=>{
  const d=new Date();
  d.setDate(d.getDate()-1);
- return localDate(d);
-}
-function bookingExpiryTimestamp(){
- const expires=new Date();
- expires.setHours(0,0,0,0);
- expires.setDate(expires.getDate()+2);
- return Timestamp.fromDate(expires);
-}
-function publicStatusRef(){
- return doc(db,"publicStatus",localDate());
-}
-function phoneLockRef(phone){
- return doc(db,"phoneLocks",phone);
-}
-function bookingTime(b){return b.createdAt?.seconds||0}
-function bookingNano(b){return b.createdAt?.nanoseconds||0}
-function sortByBookingTime(a,b){
- const seconds=bookingTime(a)-bookingTime(b);
- if(seconds!==0)return seconds;
- const nanos=bookingNano(a)-bookingNano(b);
- if(nanos!==0)return nanos;
- return a.id.localeCompare(b.id);
-}
-function getBookingNumbers(list){
- const sorted=[...list].sort(sortByBookingTime);
- const numbers={};
- sorted.forEach((b,index)=>numbers[b.id]=index+1);
- return numbers;
-}
-function updateDayButtons(){
- if(!isAdmin)return;
- $("dayState").textContent=dayOpen?"مفتوح":"مغلق";
- $("startButton").disabled=dayOpen||startBusy;
- $("nextButton").disabled=!dayOpen||nextBusy;
- $("endButton").disabled=!dayOpen||endBusy;
- $("cleanupBookingsButton").disabled=cleanupBusy;
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+};
+
+const statusId=(date,bid)=>`${date}_${bid}`;
+const statusRef=(date,bid)=>doc(db,"publicStatus",statusId(date,bid));
+const lockRef=phone=>doc(db,"phoneLocks",phone);
+const bookingRef=id=>doc(db,"bookings",id);
+
+let selectedBarber=null;
+let activeBarber=null;
+let accountRole=null;
+let accountBarber=null;
+let allBookings=[];
+let unsubs=[];
+let statusUnsubs=[];
+let dayStatuses={};
+let archiveShown=false;
+let busy=false;
+
+function cleanListeners(){
+ unsubs.forEach(u=>u());
+ statusUnsubs.forEach(u=>u());
+ unsubs=[];
+ statusUnsubs=[];
 }
 
-function listenPublicStatus(){
- if(statusUnsubscribe){
-  statusUnsubscribe();
-  statusUnsubscribe=null;
- }
- statusUnsubscribe=onSnapshot(publicStatusRef(),snapshot=>{
-  const data=snapshot.exists()?snapshot.data():{};
-  dayOpen=data.isOpen===true;
+function showCustomerCards(){
+ const host=$("barberCards");
+ host.innerHTML="";
 
-  $("current").textContent=Number(data.currentNumber)>0
-   ?data.currentNumber:"--";
-  $("waitingCount").textContent=Number(data.waitingCount)||0;
-  $("publicMessage").textContent=dayOpen
-   ?"الحجوزات مفتوحة حاليًا."
-   :"الحجوزات مغلقة حاليًا.";
+ BARBERS.forEach(b=>{
+  const card=document.createElement("div");
+  card.className="barber-card";
 
-  if(!adminRoute){
-   $("message").textContent=dayOpen
-    ?"اكتب اسمك ورقم موبايلك واحجز دورك."
-    :"الحجوزات مغلقة حاليًا، انتظر بدء اليوم.";
-   $("bookButton").disabled=!dayOpen;
-  }
-  updateDayButtons();
- },error=>{
-  dayOpen=false;
-  $("publicMessage").textContent="تعذر تحميل حالة الدور.";
-  if(!adminRoute){
-   $("message").textContent="تعذر التحقق من حالة الحجز.";
-   $("bookButton").disabled=true;
-  }
-  updateDayButtons();
- });
-}
+  const name=document.createElement("div");
+  name.className="barber-name";
+  name.textContent=b.name;
 
-function listenAdminBookings(){
- if(!isAdmin)return;
- if(unsubscribe){unsubscribe();unsubscribe=null}
-
- const dates=[localDate(),yesterdayDate()];
- const bookingsQuery=query(
-  collection(db,"bookings"),
-  where("date","in",dates)
- );
-
- unsubscribe=onSnapshot(bookingsQuery,snapshot=>{
-  bookings=snapshot.docs.map(d=>({id:d.id,...d.data()}));
-  renderBookings();
-  if(archiveVisible)renderArchive();
-  reconcilePublicCounts();
- },error=>{
-  $("adminMessagePanel").textContent=
-   "خطأ في تحميل الحجوزات: "+error.message;
- });
-}
-
-async function reconcilePublicCounts(){
- if(!isAdmin)return;
-
- try{
-  const todayQuery=query(
-   collection(db,"bookings"),
-   where("date","==",localDate())
-  );
-
-  const bookingsSnap=await getDocs(todayQuery);
-  const waitingCount=bookingsSnap.docs.filter(
-   d=>d.data().status==="waiting"
-  ).length;
-
-  const statusRef=publicStatusRef();
-
-  await runTransaction(db,async transaction=>{
-   const statusSnap=await transaction.get(statusRef);
-   if(!statusSnap.exists()||statusSnap.data().isOpen!==true)return;
-
-   if(Number(statusSnap.data().waitingCount||0)!==waitingCount){
-    transaction.update(statusRef,{
-     waitingCount,
-     updatedAt:serverTimestamp()
-    });
-   }
-  });
- }catch(error){
-  console.error("reconcilePublicCounts:",error);
- }
-}
-
-function renderBookings(){
- if(!isAdmin)return;
-
- const today=bookings.filter(b=>b.date===localDate());
- const numbers=getBookingNumbers(today);
- const current=today.find(b=>b.status==="current");
- const waiting=today.filter(b=>b.status==="waiting");
-
- $("total").textContent=today.length;
- $("adminWaiting").textContent=waiting.length;
-
- $("adminCurrent").textContent=dayOpen&&current
-  ?(current.queueNumber||"--")+" - "+current.name
-  :"لا يوجد عميل حالي";
-
- $("adminBookings").innerHTML="";
-
- [...today].sort(sortByBookingTime).forEach(b=>{
-  const div=document.createElement("div");
-  div.className="booking";
+  const label=document.createElement("p");
+  label.textContent="الدور الجاري";
 
   const number=document.createElement("div");
-  number.className="booking-number";
-  number.textContent=numbers[b.id];
+  number.className="current-number";
+  number.id="pub_"+b.id;
+  number.textContent="--";
 
-  const info=document.createElement("div");
-  info.className="booking-info";
+  const msg=document.createElement("p");
+  msg.id="open_"+b.id;
+  msg.textContent="جاري تحميل الحالة...";
 
-  const title=document.createElement("div");
-  title.className="booking-name";
-  title.textContent=b.name;
+  const btn=document.createElement("button");
+  btn.textContent="احجز مع "+b.name;
 
-  const details=document.createElement("div");
-  details.className="booking-details";
-  details.textContent="الموبايل: "+b.phone;
+  btn.onclick=()=>{
+   selectedBarber=b;
+   $("selectedBarberLabel").textContent="الصنايعي المختار: "+b.name;
+   $("customerMessage").textContent="تم اختيار "+b.name;
+   $("confirmBooking").disabled=false;
 
-  const status=document.createElement("div");
-  status.className="status";
-  status.textContent=statusText(b.status);
+   document.querySelectorAll(".barber-card").forEach(x=>{
+    x.style.borderColor="#705a32";
+   });
 
-  info.append(title,details,status);
-  div.append(number,info);
+   card.style.borderColor="#f0cc77";
+  };
 
-  if(b.status==="waiting"||b.status==="current"){
-   const cancelButton=document.createElement("button");
-   cancelButton.className="danger";
-   cancelButton.textContent="إلغاء";
-   cancelButton.onclick=()=>cancelBooking(b.id,b.name);
-   div.appendChild(cancelButton);
-  }
+  const ticket=document.createElement("div");
+  ticket.className="my-ticket";
+  ticket.id="mine_"+b.id;
 
-  $("adminBookings").appendChild(div);
+  card.append(name,label,number,msg,btn,ticket);
+  host.appendChild(card);
+
+  const u=onSnapshot(statusRef(today(),b.id),snap=>{
+   const d=snap.exists()?snap.data():{};
+   number.textContent=Number(d.currentNumber)>0?d.currentNumber:"--";
+   msg.textContent=d.isOpen?"الحجز مفتوح":"الحجز مغلق";
+   btn.disabled=!d.isOpen;
+  },()=>{
+   msg.textContent="تعذر تحميل الحالة";
+   btn.disabled=true;
+  });
+
+  statusUnsubs.push(u);
  });
 }
 
-function statusText(status){
- return status==="waiting"?"في الانتظار":
- status==="current"?"الدور الحالي":
- status==="completed"?"تم الانتهاء":
- status==="cancelled"?"ملغي":
- status==="ended"?"انتهى اليوم":status;
+function loginEmail(input){
+ const v=input.trim();
+ if(v.includes("@"))return v;
+ const b=BARBERS.find(x=>x.username===v);
+ return b?b.email:"";
 }
 
-function renderArchive(){
- const previousDate=yesterdayDate();
- $("archiveTitle").textContent="حجوزات يوم "+previousDate;
+function setMessage(t){
+ $("adminMessage").textContent=t;
+}
+
+function bookingSort(a,b){
+ const x=a.createdAt?.seconds||0;
+ const y=b.createdAt?.seconds||0;
+ return x-y||a.id.localeCompare(b.id);
+}
+
+function statusLabel(s){
+ return ({
+  waiting:"في الانتظار",
+  current:"الدور الحالي",
+  completed:"تم الانتهاء",
+  cancelled:"ملغي",
+  ended:"انتهى اليوم"
+ })[s]||s;
+}
+
+function canControl(bid){
+ return accountRole==="admin"||
+ (accountRole==="barber"&&accountBarber===bid);
+}
+
+function visibleBarbers(){
+ return BARBERS;
+}
+
+function drawTabs(){
+ const host=$("barberTabs");
+ host.innerHTML="";
+
+ visibleBarbers().forEach(b=>{
+  const btn=document.createElement("button");
+  btn.textContent=b.name;
+  btn.className=b.id===activeBarber?"selected":"";
+  btn.disabled=false;
+
+  btn.onclick=()=>{
+   activeBarber=b.id;
+   drawTabs();
+   renderAdmin();
+  };
+
+  host.appendChild(btn);
+ });
+}
+
+function renderAdmin(){
+ if(!accountRole)return;
+
+ const todayList=allBookings
+  .filter(b=>b.date===today()&&b.barberId===activeBarber)
+  .sort(bookingSort);
+
+ const current=todayList.find(b=>b.status==="current");
+ const waiting=todayList.filter(b=>b.status==="waiting");
+ const st=dayStatuses[activeBarber]||{};
+
+ $("dayState").textContent=st.isOpen?"مفتوح":"مغلق";
+ $("totalCount").textContent=todayList.length;
+ $("waitingCount").textContent=waiting.length;
+
+ $("currentCustomer").textContent=current
+  ?`${current.queueNumber} - ${current.name}`
+  :"لا يوجد عميل";
+
+ $("startDay").disabled=!canControl(activeBarber)||!!st.isOpen;
+ $("nextCustomer").disabled=!canControl(activeBarber)||!st.isOpen||busy;
+ $("endDay").disabled=!canControl(activeBarber)||!st.isOpen||busy;
+
+ const host=$("todayBookings");
+ host.innerHTML="";
+
+ if(!todayList.length){
+  host.innerHTML='<p class="note">لا توجد حجوزات اليوم لهذا الصنايعي.</p>';
+ }
+
+ todayList.forEach(b=>{
+  host.appendChild(makeBookingRow(b,canControl(activeBarber)));
+ });
+
+ const arch=allBookings
+  .filter(b=>b.date===yesterday()&&(b.barberId===activeBarber||(accountRole==="admin"&&!b.barberId)))
+  .sort(bookingSort);
+
  $("archiveBookings").innerHTML="";
 
- const previousBookings=bookings
-  .filter(b=>b.date===previousDate)
-  .sort(sortByBookingTime);
+ if(!arch.length){
+  $("archiveBookings").innerHTML='<p class="note">لا توجد حجوزات محفوظة لليوم السابق.</p>';
+ }
 
- if(!previousBookings.length){
-  $("archiveBookings").innerHTML=
-   '<div class="empty-message">لا توجد حجوزات محفوظة لليوم السابق.</div>';
+ arch.forEach(b=>{
+  $("archiveBookings").appendChild(makeBookingRow(b,false));
+ });
+}
+
+function makeBookingRow(b,control){
+ const div=document.createElement("div");
+ div.className="booking";
+
+ const ticket=document.createElement("div");
+ ticket.className="ticket";
+ ticket.textContent=b.queueNumber??"--";
+
+ const info=document.createElement("div");
+ info.className="booking-info";
+
+ const name=document.createElement("div");
+ name.className="booking-name";
+ name.textContent=b.name||"حجز قديم";
+
+ const details=document.createElement("div");
+ details.className="details";
+
+ const barberName=BARBERS.find(x=>x.id===b.barberId)?.name||
+  (b.barberId?b.barberId:"حجز قديم بدون تحديد صنايعي");
+
+ details.textContent=
+  `الصنايعي: ${barberName} • ${b.phone||""} • ${statusLabel(b.status)}`;
+
+ info.append(name,details);
+ div.append(ticket,info);
+
+ if(control&&(b.status==="waiting"||b.status==="current")){
+  const cancel=document.createElement("button");
+  cancel.className="danger";
+  cancel.textContent="إلغاء";
+  cancel.onclick=()=>cancelBooking(b);
+  div.append(cancel);
+ }
+
+ return div;
+}
+
+function listenAdminData(){
+ cleanListeners();
+
+ const q=query(
+  collection(db,"bookings"),
+  where("date","in",[today(),yesterday()])
+ );
+
+ unsubs.push(onSnapshot(q,snap=>{
+  allBookings=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderAdmin();
+ },err=>{
+  setMessage("خطأ تحميل الحجوزات: "+err.message);
+ }));
+
+ BARBERS.forEach(b=>{
+  statusUnsubs.push(onSnapshot(statusRef(today(),b.id),snap=>{
+   dayStatuses[b.id]=snap.exists()?snap.data():{};
+   renderAdmin();
+  },err=>console.error(err)));
+ });
+}
+
+async function book(){
+ if(!selectedBarber)return;
+
+ const name=$("customerName").value.trim();
+ const phone=$("customerPhone").value.trim();
+
+ if(!name){
+  $("customerMessage").textContent="اكتب اسمك الأول.";
   return;
  }
 
- const numbers=getBookingNumbers(previousBookings);
-
- previousBookings.forEach(b=>{
-  const div=document.createElement("div");
-  div.className="booking";
-
-  const number=document.createElement("div");
-  number.className="booking-number";
-  number.textContent=numbers[b.id];
-
-  const info=document.createElement("div");
-  info.className="booking-info";
-
-  const title=document.createElement("div");
-  title.className="booking-name";
-  title.textContent=b.name;
-
-  const details=document.createElement("div");
-  details.className="booking-details";
-  details.textContent="الموبايل: "+b.phone;
-
-  const status=document.createElement("div");
-  status.className="status";
-  status.textContent=statusText(b.status);
-
-  info.append(title,details,status);
-  div.append(number,info);
-  $("archiveBookings").appendChild(div);
- });
-}
-
-async function refreshForDateChange(){
- const nowDate=localDate();
- if(nowDate===activeDate)return;
-
- activeDate=nowDate;
- listenPublicStatus();
- if(isAdmin)listenAdminBookings();
- scheduleMidnightRefresh();
-}
-
-function scheduleMidnightRefresh(){
- if(midnightTimer)clearTimeout(midnightTimer);
- const now=new Date();
- const next=new Date(now);
- next.setHours(24,0,2,0);
-
- midnightTimer=setTimeout(async()=>{
-  await refreshForDateChange();
-  scheduleMidnightRefresh();
- },Math.max(1000,next-now));
-}
-
-document.addEventListener("visibilitychange",()=>{
- if(!document.hidden)refreshForDateChange();
-});
-window.addEventListener("focus",refreshForDateChange);
-
-listenPublicStatus();
-scheduleMidnightRefresh();
-
-/* التحقق من موقع العميل */
-const SHOP_LAT = 30.2035990;
-const SHOP_LNG = 31.2522542;
-const BOOKING_RADIUS_METERS = 15;
-const MAX_GPS_ACCURACY_METERS = 25;
-
-function distanceInMeters(lat1,lon1,lat2,lon2){
- const R=6371000;
- const toRad=value=>value*Math.PI/180;
- const dLat=toRad(lat2-lat1);
- const dLon=toRad(lon2-lon1);
-
- const a=
-  Math.sin(dLat/2)**2+
-  Math.cos(toRad(lat1))*
-  Math.cos(toRad(lat2))*
-  Math.sin(dLon/2)**2;
-
- return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
-}
-
-function getCustomerLocation(){
- return new Promise((resolve,reject)=>{
-  if(!navigator.geolocation){
-   reject(new Error("المتصفح لا يدعم تحديد الموقع."));
-   return;
-  }
-
-  navigator.geolocation.getCurrentPosition(
-   resolve,
-   error=>{
-    if(error.code===1){
-     reject(new Error("لازم تسمح للموقع بتحديد مكانك علشان تحجز."));
-    }else if(error.code===2){
-     reject(new Error("تعذر تحديد موقعك. تأكد من تشغيل GPS."));
-    }else if(error.code===3){
-     reject(new Error("انتهى وقت تحديد الموقع. حاول مرة أخرى."));
-    }else{
-     reject(new Error("حدث خطأ أثناء تحديد موقعك."));
-    }
-   },
-   {
-    enableHighAccuracy:true,
-    timeout:20000,
-    maximumAge:0
-   }
-  );
- });
-}
-
-/* حجز العميل */
-if(!adminRoute){
- $("phone").addEventListener("input",()=>{
-  $("phone").value=$("phone").value.replace(/\D/g,"").slice(0,11);
- });
-
- $("bookButton").onclick=async()=>{
-  if(!dayOpen){
-   $("message").textContent="الحجوزات مغلقة حاليًا.";
-   return;
-  }
-
-  const name=$("name").value.trim();
-  const phone=$("phone").value.trim();
-
-  if(!name){
-   $("message").textContent="اكتب اسمك أولاً.";
-   return;
-  }
-
-  if(!/^(010|011|012|015)[0-9]{8}$/.test(phone)){
-   $("message").textContent="رقم الموبايل غير صحيح. اكتب 11 رقمًا.";
-   return;
-  }
-
-  $("bookButton").disabled=true;
-  $("message").textContent="جاري تحديد موقعك...";
-
-  try{
-   const position=await getCustomerLocation();
-   const customerLat=position.coords.latitude;
-   const customerLng=position.coords.longitude;
-   const accuracy=position.coords.accuracy;
-
-   if(accuracy>MAX_GPS_ACCURACY_METERS){
-    throw new Error(
-     "تحديد الموقع غير دقيق. شغّل GPS وحاول مرة أخرى من مكان مفتوح."
-    );
-   }
-
-   const distance=distanceInMeters(
-    customerLat,
-    customerLng,
-    SHOP_LAT,
-    SHOP_LNG
-   );
-
-   if(distance>BOOKING_RADIUS_METERS){
-    throw new Error(
-     "أنت خارج نطاق المحل، لا يمكنك الحجز حاليًا."
-    );
-   }
-
-   if(!dayOpen){
-    throw new Error("الحجوزات مغلقة حاليًا.");
-   }
-
-   $("message").textContent="تم التحقق من موقعك، جاري تسجيل الحجز...";
-
-   const bookingRef=doc(collection(db,"bookings"));
-   const lockRef=phoneLockRef(phone);
-   const statusRef=publicStatusRef();
-
-   await runTransaction(db,async transaction=>{
-    const statusSnap=await transaction.get(statusRef);
-    const lockSnap=await transaction.get(lockRef);
-
-    if(!statusSnap.exists()||statusSnap.data().isOpen!==true){
-     throw new Error("الحجوزات مغلقة حاليًا.");
-    }
-
-    if(lockSnap.exists()){
-     throw new Error("رقم الموبايل لديه حجز نشط بالفعل.");
-    }
-
-    transaction.set(bookingRef,{
-     name,
-     phone,
-     date:localDate(),
-     status:"waiting",
-     queueNumber:0,
-     createdAt:serverTimestamp(),
-     expiresAt:bookingExpiryTimestamp()
-    });
-
-    transaction.set(lockRef,{
-     bookingId:bookingRef.id,
-     phone,
-     updatedAt:serverTimestamp()
-    });
-   });
-
-   $("message").textContent="تم تسجيل الحجز بنجاح.";
-   $("result").classList.remove("hidden");
-   $("name").value="";
-   $("phone").value="";
-
-  }catch(error){
-   console.error(error);
-   $("message").textContent=error.message||"تعذر الحجز. حاول مرة أخرى.";
-  }finally{
-   $("bookButton").disabled=!dayOpen;
-  }
- };
-}
-
-/* تسجيل دخول الأدمن */
-if(adminRoute){
- $("adminLogin").onclick=async()=>{
-  const email=$("adminEmail").value.trim();
-  const password=$("adminPassword").value;
-
-  if(!email||!password){
-   $("adminMessage").textContent="اكتب البريد وكلمة المرور.";
-   return;
-  }
-
-  $("adminLogin").disabled=true;
-
-  try{
-   await signInWithEmailAndPassword(auth,email,password);
-  }catch(error){
-   $("adminMessage").textContent=
-    "تعذر تسجيل الدخول: "+error.message;
-  }finally{
-   $("adminLogin").disabled=false;
-  }
- };
-}
-
-onAuthStateChanged(auth,async user=>{
- if(!adminRoute)return;
-
- $("adminPanel").classList.add("hidden");
- isAdmin=false;
-
- if(unsubscribe){
-  unsubscribe();
-  unsubscribe=null;
- }
-
- if(!user){
-  $("adminLoginSection").classList.remove("hidden");
+ if(!/^(010|011|012|015)[0-9]{8}$/.test(phone)){
+  $("customerMessage").textContent="رقم الموبايل غير صحيح.";
   return;
  }
 
- try{
-  if(!user.email)throw new Error("الحساب لا يحتوي على بريد إلكتروني.");
+ const btn=$("confirmBooking");
+ btn.disabled=true;
+ $("customerMessage").textContent="جاري تسجيل الحجز...";
 
-  const adminRef=doc(db,"admins",user.email);
-  const adminSnap=await getDoc(adminRef);
-
-  if(!adminSnap.exists()||adminSnap.data().uid!==user.uid){
-   $("adminMessage").textContent="هذا الحساب ليس حساب أدمن.";
-   await signOut(auth);
-   return;
-  }
-
-  isAdmin=true;
-  $("adminLoginSection").classList.add("hidden");
-  $("adminPanel").classList.remove("hidden");
-
-  listenAdminBookings();
-  updateDayButtons();
-
-  if(!dayOpen){
-   finalizeActiveBookings().catch(error=>{
-    $("adminMessagePanel").textContent=
-     "يوجد إنهاء سابق غير مكتمل: "+error.message;
-   });
-  }
-
- }catch(error){
-  $("adminMessage").textContent=
-   "تعذر التحقق من الأدمن: "+error.message;
-  await signOut(auth);
- }
-});
-
-/* إلغاء الحجز وتحرير الرقم */
-async function cancelBooking(bookingId,customerName){
- if(!isAdmin)return;
-
- if(!confirm("هل تريد إلغاء حجز "+customerName+"؟"))return;
+ const b=selectedBarber;
+ const date=today();
+ const bRef=doc(collection(db,"bookings"));
+ const sRef=statusRef(date,b.id);
+ const lRef=lockRef(phone);
 
  try{
-  const bookingRef=doc(db,"bookings",bookingId);
-  const statusRef=publicStatusRef();
+  let assigned=0;
 
-  await runTransaction(db,async transaction=>{
-   const bookingSnap=await transaction.get(bookingRef);
-   if(!bookingSnap.exists())return;
+  await runTransaction(db,async tx=>{
+   const s=await tx.get(sRef);
+   const l=await tx.get(lRef);
 
-   const booking=bookingSnap.data();
-
-   if(booking.status!=="waiting"&&booking.status!=="current"){
-    throw new Error("هذا الحجز لم يعد نشطًا.");
+   if(!s.exists()||s.data().isOpen!==true){
+    throw new Error("الحجز مغلق مع هذا الصنايعي.");
    }
 
-   const lockRef=phoneLockRef(booking.phone);
-   const lockSnap=await transaction.get(lockRef);
-   const statusSnap=await transaction.get(statusRef);
+   if(l.exists()){
+    throw new Error("رقم الموبايل لديه حجز نشط بالفعل في المحل.");
+   }
 
-   transaction.update(bookingRef,{
+   assigned=Number(s.data().nextNumber)||1;
+
+   tx.set(bRef,{
+    name,
+    phone,
+    date,
+    barberId:b.id,
+    status:"waiting",
+    queueNumber:assigned,
+    createdAt:serverTimestamp(),
+    expiresAt:Timestamp.fromDate(
+     new Date(new Date().setHours(24*2,0,0,0))
+    )
+   });
+
+   tx.set(lRef,{
+    bookingId:bRef.id,
+    phone,
+    updatedAt:serverTimestamp()
+   });
+
+   tx.update(sRef,{
+    nextNumber:assigned+1,
+    waitingCount:(Number(s.data().waitingCount)||0)+1,
+    lastBookingId:bRef.id,
+    lastPhone:phone,
+    updatedAt:serverTimestamp()
+   });
+  });
+
+  $("bookingResult").textContent=
+   `تم الحجز مع ${b.name} — رقم دورك ${assigned}`;
+
+  $("customerMessage").textContent=
+   "احتفظ برقم دورك.";
+
+  $("customerName").value="";
+  $("customerPhone").value="";
+
+ }catch(e){
+  $("customerMessage").textContent=e.message||"تعذر إتمام الحجز.";
+ }finally{
+  const currentStatus=dayStatuses[selectedBarber?.id];
+  btn.disabled=!selectedBarber||!currentStatus?.isOpen;
+ }
+}
+
+$("customerPhone").addEventListener("input",()=>{
+ $("customerPhone").value=$("customerPhone").value.replace(/\D/g,"").slice(0,11);
+});
+
+$("confirmBooking").onclick=book;
+
+async function cancelBooking(b){
+ if(!confirm(`إلغاء حجز ${b.name}؟`))return;
+
+ try{
+  await runTransaction(db,async tx=>{
+   const br=bookingRef(b.id);
+   const lr=lockRef(b.phone);
+   const sr=statusRef(today(),b.barberId);
+
+   const [bs,ls,ss]=await Promise.all([
+    tx.get(br),
+    tx.get(lr),
+    tx.get(sr)
+   ]);
+
+   if(!bs.exists()||!["waiting","current"].includes(bs.data().status)){
+    throw new Error("الحجز لم يعد نشطًا.");
+   }
+
+   tx.update(br,{
     status:"cancelled",
     cancelledAt:serverTimestamp()
    });
 
-   if(lockSnap.exists()&&lockSnap.data().bookingId===bookingId){
-    transaction.delete(lockRef);
+   if(ls.exists()&&ls.data().bookingId===b.id){
+    tx.delete(lr);
    }
 
-   if(booking.status==="current"&&statusSnap.exists()){
-    transaction.update(statusRef,{
-     currentNumber:0,
+   if(ss.exists()){
+    tx.update(sr,{
+     waitingCount:Math.max(
+      0,
+      (Number(ss.data().waitingCount)||0)-
+      (bs.data().status==="waiting"?1:0)
+     ),
+     currentNumber:bs.data().status==="current"
+      ?0:ss.data().currentNumber,
      updatedAt:serverTimestamp()
     });
    }
   });
 
-  $("adminMessagePanel").textContent="تم إلغاء الحجز وتحرير رقم الموبايل.";
+  setMessage("تم إلغاء الحجز وتحرير رقم الموبايل.");
 
- }catch(error){
-  alert("تعذر إلغاء الحجز: "+error.message);
+ }catch(e){
+  alert(e.message);
  }
 }
 
-/* بدء اليوم */
-$("startButton").onclick=async()=>{
- if(!isAdmin||dayOpen||startBusy)return;
-
- if(!confirm("هل تريد بدء اليوم وفتح الحجوزات؟"))return;
-
- startBusy=true;
- updateDayButtons();
+$("startDay").onclick=async()=>{
+ if(!canControl(activeBarber)||!confirm("بدء اليوم وفتح الحجوزات؟"))return;
 
  try{
-  const statusRef=publicStatusRef();
+  await runTransaction(db,async tx=>{
+   const r=statusRef(today(),activeBarber);
+   const s=await tx.get(r);
 
-  await runTransaction(db,async transaction=>{
-   const snap=await transaction.get(statusRef);
-
-   if(snap.exists()&&snap.data().isOpen===true){
+   if(s.exists()&&s.data().isOpen){
     throw new Error("اليوم مفتوح بالفعل.");
    }
 
-   transaction.set(statusRef,{
-    date:localDate(),
+   tx.set(r,{
+    date:today(),
+    barberId:activeBarber,
     isOpen:true,
     currentNumber:0,
     waitingCount:0,
@@ -821,402 +637,267 @@ $("startButton").onclick=async()=>{
    },{merge:true});
   });
 
-  alert("تم بدء اليوم وفتح الحجوزات.");
+  setMessage("تم فتح الحجوزات.");
 
- }catch(error){
-  alert("تعذر بدء اليوم: "+error.message);
- }finally{
-  startBusy=false;
-  updateDayButtons();
+ }catch(e){
+  alert(e.message);
  }
 };
 
-/* العميل التالي */
-$("nextButton").onclick=async()=>{
- if(!isAdmin||!dayOpen||nextBusy)return;
+$("nextCustomer").onclick=async()=>{
+ if(!canControl(activeBarber)||busy)return;
 
- if(!confirm("تأكيد إنهاء العميل الحالي واستدعاء العميل التالي إن وجد؟"))return;
+ const list=allBookings.filter(
+  b=>b.date===today()&&b.barberId===activeBarber
+ );
 
- nextBusy=true;
- updateDayButtons();
+ const current=list.find(b=>b.status==="current");
+
+ const next=list
+  .filter(b=>b.status==="waiting")
+  .sort(bookingSort)[0];
+
+ if(!current&&!next){
+  setMessage("لا يوجد عملاء في الانتظار.");
+  return;
+ }
+
+ if(!confirm("إنهاء الحالي واستدعاء التالي؟"))return;
+
+ busy=true;
+ renderAdmin();
 
  try{
-  const statusRef=publicStatusRef();
+  await runTransaction(db,async tx=>{
+   const sr=statusRef(today(),activeBarber);
+   const ss=await tx.get(sr);
 
-  const todayQuery=query(
-   collection(db,"bookings"),
-   where("date","==",localDate())
-  );
-
-  const bookingsSnap=await getDocs(todayQuery);
-
-  const todayBookings=bookingsSnap.docs.map(d=>({
-   id:d.id,
-   ref:d.ref,
-   ...d.data()
-  }));
-
-  const current=todayBookings
-   .filter(b=>b.status==="current")
-   .sort(sortByBookingTime)[0]||null;
-
-  const waiting=todayBookings
-   .filter(b=>b.status==="waiting")
-   .sort(sortByBookingTime);
-
-  const next=waiting[0]||null;
-
-  if(!current&&!next){
-   $("adminMessagePanel").textContent="لا يوجد عميل حالي أو عملاء في الانتظار.";
-   return;
-  }
-
-  const currentLockRef=current?phoneLockRef(current.phone):null;
-  let resultMessage="";
-
-  await runTransaction(db,async transaction=>{
-   const statusSnap=await transaction.get(statusRef);
-
-   if(!statusSnap.exists()||statusSnap.data().isOpen!==true){
-    throw new Error("اليوم مغلق. لا يمكن تحريك الدور.");
+   if(!ss.exists()||!ss.data().isOpen){
+    throw new Error("اليوم مغلق.");
    }
 
-   let currentSnap=null;
-   let nextSnap=null;
-   let lockSnap=null;
+   let cs=null;
+   let ns=null;
+   let ls=null;
 
    if(current){
-    currentSnap=await transaction.get(current.ref);
-    lockSnap=await transaction.get(currentLockRef);
+    cs=await tx.get(bookingRef(current.id));
+    ls=await tx.get(lockRef(current.phone));
    }
 
    if(next){
-    nextSnap=await transaction.get(next.ref);
+    ns=await tx.get(bookingRef(next.id));
    }
 
-   if(current&&(!currentSnap.exists()||currentSnap.data().status!=="current")){
-    throw new Error("تغير الحجز الحالي. حدّث الصفحة وحاول مرة أخرى.");
+   if(current&&(!cs.exists()||cs.data().status!=="current")){
+    throw new Error("تغير الحجز الحالي، حدّث الصفحة.");
    }
 
-   if(next&&(!nextSnap.exists()||nextSnap.data().status!=="waiting")){
-    throw new Error("تغير حجز العميل التالي. حاول مرة أخرى.");
+   if(next&&(!ns.exists()||ns.data().status!=="waiting")){
+    throw new Error("تغير الحجز التالي، حاول مرة أخرى.");
    }
 
    if(current){
-    transaction.update(current.ref,{
+    tx.update(bookingRef(current.id),{
      status:"completed",
      completedAt:serverTimestamp()
     });
 
-    if(lockSnap?.exists()&&lockSnap.data().bookingId===current.id){
-     transaction.delete(currentLockRef);
+    if(ls?.exists()&&ls.data().bookingId===current.id){
+     tx.delete(lockRef(current.phone));
     }
    }
 
-   if(!next){
-    transaction.set(statusRef,{
-     date:localDate(),
-     isOpen:true,
+   if(next){
+    tx.update(bookingRef(next.id),{
+     status:"current"
+    });
+
+    tx.update(sr,{
+     currentNumber:next.queueNumber,
+     waitingCount:Math.max(
+      0,
+      (Number(ss.data().waitingCount)||0)-1
+     ),
+     updatedAt:serverTimestamp()
+    });
+
+   }else{
+    tx.update(sr,{
      currentNumber:0,
      waitingCount:0,
      updatedAt:serverTimestamp()
-    },{merge:true});
-
-    resultMessage="انتهى آخر عميل وتم إخلاء الدور الحالي.";
-    return;
+    });
    }
-
-   const number=Math.max(
-    1,
-    Number(statusSnap.data().nextNumber)||1
-   );
-
-   transaction.update(next.ref,{
-    status:"current",
-    queueNumber:number
-   });
-
-   transaction.set(statusRef,{
-    date:localDate(),
-    isOpen:true,
-    currentNumber:number,
-    waitingCount:Math.max(0,waiting.length-1),
-    nextNumber:number+1,
-    updatedAt:serverTimestamp()
-   },{merge:true});
-
-   resultMessage="تم استدعاء العميل رقم "+number+".";
   });
 
-  $("adminMessagePanel").textContent=resultMessage;
+  setMessage("تم تحديث الدور.");
 
- }catch(error){
-  console.error("nextButton:",error);
-  alert("تعذر تحديث الدور: "+error.message);
-
+ }catch(e){
+  alert(e.message);
  }finally{
-  nextBusy=false;
-  updateDayButtons();
+  busy=false;
+  renderAdmin();
  }
 };
 
-/* إنهاء الحجوزات النشطة */
-async function finalizeActiveBookings(){
- if(!isAdmin)return;
+$("endDay").onclick=async()=>{
+ if(!canControl(activeBarber)||!confirm("إنهاء اليوم وإغلاق الحجوزات؟"))return;
 
- const todayQuery=query(
-  collection(db,"bookings"),
-  where("date","==",localDate())
- );
+ busy=true;
+ renderAdmin();
 
- const snap=await getDocs(todayQuery);
+ try{
+  const q=query(
+   collection(db,"bookings"),
+   where("date","==",today()),
+   where("barberId","==",activeBarber)
+  );
 
- const active=snap.docs.filter(d=>{
-  const status=d.data().status;
-  return status==="waiting"||status==="current";
- });
+  const snap=await getDocs(q);
 
- for(let i=0;i<active.length;i+=10){
-  const group=active.slice(i,i+10);
+  const active=snap.docs.filter(d=>
+   ["waiting","current"].includes(d.data().status)
+  );
 
-  await Promise.all(group.map(async bookingDoc=>{
-   await runTransaction(db,async transaction=>{
-    const bookingSnap=await transaction.get(bookingDoc.ref);
-    if(!bookingSnap.exists())return;
+  for(let i=0;i<active.length;i+=100){
+   const batch=writeBatch(db);
 
-    const booking=bookingSnap.data();
-
-    if(booking.status!=="waiting"&&booking.status!=="current")return;
-
-    const lockRef=phoneLockRef(booking.phone);
-    const lockSnap=await transaction.get(lockRef);
-
-    transaction.update(bookingDoc.ref,{
+   active.slice(i,i+100).forEach(d=>{
+    batch.update(d.ref,{
      status:"ended",
      endedAt:serverTimestamp()
     });
-
-    if(lockSnap.exists()&&lockSnap.data().bookingId===bookingDoc.id){
-     transaction.delete(lockRef);
-    }
-   });
-  }));
- }
-}
-
-/* إنهاء اليوم */
-$("endButton").onclick=async()=>{
- if(!isAdmin||!dayOpen||endBusy)return;
-
- if(!confirm("هل تريد إنهاء اليوم وإغلاق الحجوزات؟"))return;
- if(!confirm("تأكيد نهائي لإنهاء اليوم؟"))return;
-
- endBusy=true;
- updateDayButtons();
-
- try{
-  const statusRef=publicStatusRef();
-
-  await runTransaction(db,async transaction=>{
-   const snap=await transaction.get(statusRef);
-
-   if(!snap.exists()||snap.data().isOpen!==true){
-    throw new Error("اليوم مغلق بالفعل.");
-   }
-
-   transaction.set(statusRef,{
-    date:localDate(),
-    isOpen:false,
-    currentNumber:0,
-    waitingCount:0,
-    nextNumber:1,
-    updatedAt:serverTimestamp()
-   },{merge:true});
-  });
-
-  dayOpen=false;
-  updateDayButtons();
-
-  await finalizeActiveBookings();
-
-  $("current").textContent="--";
-  $("waitingCount").textContent="0";
-  $("adminCurrent").textContent="لا يوجد عميل حالي";
-  $("adminWaiting").textContent="0";
-  $("adminMessagePanel").textContent=
-   "تم إغلاق اليوم وإنهاء الحجوزات النشطة وتحرير أرقامها.";
-
-  alert("تم إنهاء اليوم بنجاح.");
-
- }catch(error){
-  console.error("endButton:",error);
-  alert(
-   "تم إغلاق استقبال الحجوزات أو بدأت عملية الإغلاق، لكن لم يكتمل إنهاء بعض الحجوزات: "+
-   error.message+
-   ". افتح لوحة الإدارة مرة أخرى لاستكمال المحاولة."
-  );
-
-  $("adminMessagePanel").textContent=
-   "قد توجد حجوزات تحتاج استكمال إنهائها. أعد فتح لوحة الإدارة.";
-
- }finally{
-  endBusy=false;
-  updateDayButtons();
- }
-};
-
-/* حذف الحجوزات المنتهية والملغية لليوم الحالي فقط */
-$("cleanupBookingsButton").onclick=async()=>{
- if(!isAdmin||cleanupBusy)return;
-
- const firstConfirm=confirm(
-  "سيتم حذف الحجوزات المنتهية والملغية الخاصة باليوم الحالي فقط.\n\n" +
-  "لن يتم حذف أي حجز من الأيام السابقة، ولن يتم حذف العميل الحالي أو أي عميل منتظر.\n\nهل تريد المتابعة؟"
- );
-
- if(!firstConfirm)return;
-
- const secondConfirm=confirm(
-  "تأكيد نهائي: سيتم حذف الحجوزات المنتهية والملغية لليوم الحالي فقط نهائيًا. هل أنت متأكد؟"
- );
-
- if(!secondConfirm)return;
-
- cleanupBusy=true;
- updateDayButtons();
- $("adminMessagePanel").textContent="جاري حذف حجوزات اليوم المنتهية والملغية...";
-
- try{
-  const completedQuery=query(
-   collection(db,"bookings"),
-   where("date","==",localDate()),
-   where("status","in",["completed","cancelled"])
-  );
-
-  const oldBookingsSnap=await getDocs(completedQuery);
-
-  if(oldBookingsSnap.empty){
-   $("adminMessagePanel").textContent="لا توجد حجوزات منتهية أو ملغية لليوم الحالي.";
-   return;
-  }
-
-  const oldDocs=oldBookingsSnap.docs;
-
-  /*
-   * نجمع أرقام الحجوزات المراد حذفها حسب رقم الهاتف،
-   * حتى لا نحذف قفلًا يخص حجزًا نشطًا أحدث بنفس الرقم.
-   */
-  const bookingIdsByPhone=new Map();
-
-  oldDocs.forEach(bookingDoc=>{
-   const data=bookingDoc.data();
-   if(!data.phone)return;
-
-   if(!bookingIdsByPhone.has(data.phone)){
-    bookingIdsByPhone.set(data.phone,new Set());
-   }
-
-   bookingIdsByPhone.get(data.phone).add(bookingDoc.id);
-  });
-
-  /*
-   * قراءة أقفال الهواتف مرة واحدة لكل رقم.
-   */
-  const lockChecks=await Promise.all(
-   [...bookingIdsByPhone.entries()].map(async([phone,ids])=>{
-    const lockRef=phoneLockRef(phone);
-    const lockSnap=await getDoc(lockRef);
-
-    if(lockSnap.exists()&&ids.has(lockSnap.data().bookingId)){
-     return lockRef;
-    }
-
-    return null;
-   })
-  );
-
-  const locksToDelete=lockChecks.filter(Boolean);
-
-  /*
-   * الحذف على دفعات لتجنب حد Firestore البالغ 500 عملية
-   * في الدفعة الواحدة.
-   */
-  const chunkSize=200;
-
-  for(let i=0;i<oldDocs.length;i+=chunkSize){
-   const docsChunk=oldDocs.slice(i,i+chunkSize);
-   const batch=writeBatch(db);
-
-   docsChunk.forEach(bookingDoc=>{
-    batch.delete(bookingDoc.ref);
-   });
-
-   /*
-    * حذف أقفال الهواتف التي تشير فعلًا إلى الحجوزات المحذوفة فقط.
-    */
-   const idsInChunk=new Set(docsChunk.map(d=>d.id));
-
-   locksToDelete.forEach(lockRef=>{
-    const phone=lockRef.id;
-    const idsForPhone=bookingIdsByPhone.get(phone);
-
-    if(idsForPhone&&[...idsForPhone].some(id=>idsInChunk.has(id))){
-     batch.delete(lockRef);
-    }
    });
 
    await batch.commit();
   }
 
-  $("adminMessagePanel").textContent=
-   "تم حذف "+oldDocs.length+
-   " حجز منتهي أو ملغي لليوم الحالي. تم الاحتفاظ بكل الحجوزات النشطة والمنتظرة وحجوزات الأيام السابقة.";
+  for(const d of active){
+   const p=d.data().phone;
 
-  /*
-   * تحديث أعداد الانتظار بعد الحذف.
-   * قائمة الحجوزات ستُحدّث تلقائيًا من onSnapshot،
-   * وأرقام العرض ستُعاد حسب الأقدم فالأحدث.
-   */
-  await reconcilePublicCounts();
+   if(p){
+    const lr=lockRef(p);
+    const ls=await getDoc(lr);
 
-  alert(
-   "تم الحذف بنجاح.\n" +
-   "عدد الحجوزات المحذوفة: "+oldDocs.length+
-   "\nتم الاحتفاظ بالعميل الحالي وكل المنتظرين وحجوزات الأيام السابقة."
-  );
+    if(ls.exists()&&ls.data().bookingId===d.id){
+     await deleteDoc(lr);
+    }
+   }
+  }
 
- }catch(error){
-  console.error("cleanupBookings:",error);
+  await runTransaction(db,async tx=>{
+   const r=statusRef(today(),activeBarber);
+   const s=await tx.get(r);
 
-  $("adminMessagePanel").textContent=
-   "تعذر إكمال الحذف: "+error.message;
+   if(s.exists()){
+    tx.update(r,{
+     isOpen:false,
+     currentNumber:0,
+     waitingCount:0,
+     updatedAt:serverTimestamp()
+    });
+   }
+  });
 
-  alert("حدث خطأ أثناء الحذف: "+error.message);
+  setMessage("تم إنهاء اليوم وتحرير الحجوزات النشطة.");
 
+ }catch(e){
+  alert("تعذر إنهاء اليوم بالكامل: "+e.message);
  }finally{
-  cleanupBusy=false;
-  updateDayButtons();
+  busy=false;
+  renderAdmin();
  }
 };
 
-/* الأرشيف */
-$("archiveButton").onclick=()=>{
- archiveVisible=!archiveVisible;
-
- $("archiveBox").classList.toggle("hidden",!archiveVisible);
- $("archiveButton").textContent=archiveVisible
-  ?"إخفاء حجوزات امبارح"
-  :"عرض حجوزات امبارح";
-
- if(archiveVisible)renderArchive();
+$("toggleArchive").onclick=()=>{
+ $("archiveBookings").classList.toggle("hidden");
+ archiveShown=!archiveShown;
 };
 
-/* تسجيل الخروج */
 $("logoutButton").onclick=async()=>{
  await signOut(auth);
- window.location.hash="";
- window.location.reload();
+ location.hash="";
+ location.reload();
 };
+
+if(adminRoute){
+
+ $("loginButton").onclick=async()=>{
+  const email=loginEmail($("loginName").value);
+  const password=$("loginPassword").value;
+
+  if(!email||!password){
+   $("loginMessage").textContent=
+    "اكتب بريد الإدارة أو اسم المستخدم الصحيح وكلمة المرور.";
+   return;
+  }
+
+  $("loginButton").disabled=true;
+
+  try{
+   await signInWithEmailAndPassword(auth,email,password);
+  }catch(e){
+   $("loginMessage").textContent=
+    "فشل تسجيل الدخول. راجع اسم المستخدم وكلمة المرور.";
+  }finally{
+   $("loginButton").disabled=false;
+  }
+ };
+
+ onAuthStateChanged(auth,async user=>{
+  $("adminArea").classList.add("hidden");
+
+  if(!user){
+   $("loginArea").classList.remove("hidden");
+   cleanListeners();
+   accountRole=null;
+   return;
+  }
+
+  try{
+   if(user.email==="sa2549738@gmail.com"){
+    const adminSnap=await getDoc(doc(db,"admins",user.email));
+
+    if(adminSnap.exists()&&adminSnap.data().uid===user.uid){
+     accountRole="admin";
+     accountBarber=null;
+     $("accountLabel").textContent="الإدارة — صلاحية كاملة";
+    }else{
+     throw new Error("تعذر التحقق من حساب الإدارة.");
+    }
+
+   }else{
+    const b=BARBERS.find(x=>x.uid===user.uid);
+
+    if(!b){
+     throw new Error("هذا الحساب غير مسجل كإدارة أو صنايعي.");
+    }
+
+    accountRole="barber";
+    accountBarber=b.id;
+    $("accountLabel").textContent="حساب الصنايعي: "+b.name;
+   }
+
+   activeBarber=accountBarber||"ahmed";
+
+   $("loginArea").classList.add("hidden");
+   $("adminArea").classList.remove("hidden");
+
+   drawTabs();
+   listenAdminData();
+
+  }catch(e){
+   $("loginMessage").textContent=e.message;
+   await signOut(auth);
+  }
+ });
+}
+
+if(!adminRoute){
+ showCustomerCards();
+}
+
 </script>
 </body>
 </html>
