@@ -49,10 +49,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 footer{padding:20px;color:#777}
 .error-message{color:#ff9999;font-size:13px;line-height:1.8}
 
-/* ==================================
-   تصميم لوحة الإدارة - التصميم الأول
-   ================================== */
-
+/* تصميم لوحة الإدارة */
 #adminArea{
  background:
   radial-gradient(ellipse at 50% 0%,rgba(216,177,92,.10),transparent 48%),
@@ -1334,6 +1331,7 @@ async function cancelBooking(booking){
  }
 }
 
+/* بدء اليوم */
 $("startDay").onclick=async()=>{
 
  if(!canControl(activeBarber))return;
@@ -1369,6 +1367,7 @@ $("startDay").onclick=async()=>{
  }
 };
 
+/* العميل التالي */
 $("nextCustomer").onclick=async()=>{
 
  if(!canControl(activeBarber)||busy)return;
@@ -1507,6 +1506,7 @@ $("nextCustomer").onclick=async()=>{
  }
 };
 
+/* إنهاء اليوم - تم تحسين طريقة التنفيذ فقط */
 $("endDay").onclick=async()=>{
 
  if(!canControl(activeBarber)||busy)return;
@@ -1514,6 +1514,7 @@ $("endDay").onclick=async()=>{
  if(!confirm("إنهاء اليوم وإغلاق الحجوزات؟"))return;
 
  busy=true;
+ setMessage("جاري إنهاء اليوم وتحديث الحجوزات...");
  renderAdmin();
 
  try{
@@ -1532,37 +1533,59 @@ $("endDay").onclick=async()=>{
    )
   );
 
-  for(let i=0;i<active.length;i+=100){
+  // قراءة أقفال أرقام الموبايلات بالتوازي
+  const lockResults=await Promise.all(
+   active.map(async d=>{
+    const phone=d.data().phone;
+
+    if(!phone)return null;
+
+    const lr=lockRef(phone);
+    const lockSnap=await getDoc(lr);
+
+    if(
+     lockSnap.exists() &&
+     lockSnap.data().bookingId===d.id
+    ){
+     return lr;
+    }
+
+    return null;
+   })
+  );
+
+  const locksToDelete=lockResults.filter(Boolean);
+
+  // تحديث الحجوزات وحذف الأقفال على دفعات
+  // كل دفعة تحتوي على 200 حجز كحد أقصى
+  for(let i=0;i<active.length;i+=200){
 
    const batch=writeBatch(db);
 
-   active.slice(i,i+100).forEach(d=>{
+   const bookingChunk=active.slice(i,i+200);
+
+   bookingChunk.forEach(d=>{
     batch.update(d.ref,{
      status:"ended",
      endedAt:serverTimestamp()
     });
    });
 
+   const lockChunk=locksToDelete.slice(
+    Math.floor(i/200)*200,
+    Math.floor(i/200)*200+200
+   );
+
+   lockChunk.forEach(lockDoc=>{
+    batch.delete(lockDoc);
+   });
+
    await batch.commit();
   }
 
-  for(const d of active){
+  // في حالة عدم وجود حجوزات، لا توجد دفعات مطلوبة
 
-   const phone=d.data().phone;
-
-   if(!phone)continue;
-
-   const lr=lockRef(phone);
-   const lockSnap=await getDoc(lr);
-
-   if(
-    lockSnap.exists() &&
-    lockSnap.data().bookingId===d.id
-   ){
-    await deleteDoc(lr);
-   }
-  }
-
+  // إغلاق اليوم بعد إتمام تحديث الحجوزات
   await runTransaction(db,async tx=>{
 
    const sr=statusRef(today(),activeBarber);
@@ -1579,13 +1602,19 @@ $("endDay").onclick=async()=>{
   });
 
   setMessage(
-   "تم إنهاء اليوم وتحرير الحجوزات النشطة."
+   "تم إنهاء اليوم وإغلاق الحجوزات وتحرير أرقام الموبايلات."
   );
 
  }catch(error){
 
+  console.error("End day error:",error);
+
+  setMessage(
+   "تعذر إنهاء اليوم: "+error.message
+  );
+
   alert(
-   "تعذر إنهاء اليوم بالكامل: "+error.message
+   "تعذر إنهاء اليوم: "+error.message
   );
 
  }finally{
@@ -1770,4 +1799,4 @@ if(!adminRoute){
 </script>
 
 </body>
-</html>
+   </html>
