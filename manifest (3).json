@@ -1,0 +1,14 @@
+{
+  "background_color": "rgb(1, 1, 1)",
+  "dir": "rtl",
+  "display": "standalone",
+  "name": "GOLDEN CUT",
+  "orientation": "any",
+  "scope": "/my-turn/",
+  "short_name": "دورك",
+  "start_url": "/my-turn/",
+  "theme_color": "rgb(216, 177, 92)",
+  "id": "/my-turn/",
+  "description": "تطبيق GOLDEN CUT لتسهيل حجز الادوار",
+  "lang": "ar"
+}
