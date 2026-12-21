@@ -10,5 +10,12 @@
   "dir": "rtl",
   "lang": "ar",
   "background_color": "#101010",
-  "theme_color": "#D8B15C"
+  "theme_color": "#D8B15C",
+  "icons": [
+    {
+      "src": "/my-turn/Logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
 }
