@@ -1,9 +1,8 @@
-
 {
   "id": "/my-turn/",
   "name": "GOLDEN CUT",
   "short_name": "دورك",
-  "description": "تطبيق GOLDEN CUT لتسهيل حجز الأدوار",
+  "description": "تطبيق GOLDEN CUT لحجز الدور بسهولة",
   "start_url": "/my-turn/",
   "scope": "/my-turn/",
   "display": "standalone",
