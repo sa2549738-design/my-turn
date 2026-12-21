@@ -1,14 +1,15 @@
+
 {
-  "background_color": "rgb(1, 1, 1)",
-  "dir": "rtl",
-  "display": "standalone",
-  "name": "GOLDEN CUT",
-  "orientation": "any",
-  "scope": "/my-turn/",
-  "short_name": "دورك",
-  "start_url": "/my-turn/",
-  "theme_color": "rgb(216, 177, 92)",
   "id": "/my-turn/",
-  "description": "تطبيق GOLDEN CUT لتسهيل حجز الادوار",
-  "lang": "ar"
+  "name": "GOLDEN CUT",
+  "short_name": "دورك",
+  "description": "تطبيق GOLDEN CUT لتسهيل حجز الأدوار",
+  "start_url": "/my-turn/",
+  "scope": "/my-turn/",
+  "display": "standalone",
+  "orientation": "any",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#101010",
+  "theme_color": "#D8B15C"
 }
