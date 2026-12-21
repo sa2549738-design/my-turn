@@ -264,6 +264,7 @@ const BARBERS=[
 
 let selectedBarber=null,activeBarber=null,accountRole=null,accountBarber=null;
 let allBookings=[],dayStatuses={},listeners=[],busy=false;
+let adminBookingsReady=false;
 
 function today(){
  const d=new Date();
@@ -356,7 +357,12 @@ function drawTabs(){
   button.textContent=barber.name;
   button.className=barber.id===activeBarber?"selected":"";
   button.disabled=false;
-  button.onclick=()=>{activeBarber=barber.id;drawTabs();renderAdmin()};
+  button.onclick=()=>{
+   if(busy)return;
+   activeBarber=barber.id;
+   drawTabs();
+   renderAdmin();
+  };
   host.appendChild(button);
  });
 }
@@ -372,13 +378,16 @@ function makeBookingRow(booking,control){
  info.append(name,details);div.append(ticket,info);
  if(control&&["waiting","current"].includes(booking.status)){
   const cancel=document.createElement("button");cancel.className="danger";cancel.textContent="إلغاء";
-  cancel.onclick=()=>cancelBooking(booking);div.append(cancel);
+  cancel.disabled=busy;
+  cancel.onclick=()=>cancelBooking(booking);
+  div.append(cancel);
  }
  return div;
 }
 
 function renderAdmin(){
  if(!accountRole||!activeBarber)return;
+
  const todayList=allBookings.filter(b=>b.date===today()&&b.barberId===activeBarber).sort(bookingSort);
  const status=dayStatuses[activeBarber]||{};
  const currentNumber=Number(status.currentNumber)||0;
@@ -391,11 +400,16 @@ function renderAdmin(){
  $("waitingCount").textContent=waiting.length;
  $("currentCustomer").textContent=currentNumber>0?(current?`${currentNumber} - ${current.name}`:`${currentNumber}`):"لا يوجد";
 
- $("startDay").disabled=!canControl(activeBarber)||status.isOpen===true||busy;
- $("nextCustomer").disabled=!canControl(activeBarber)||status.isOpen!==true||busy;
+ // إظهار الزر المناسب حسب حالة اليوم، وتحديثه محليًا فور الضغط.
+ const startHidden=status.isOpen===true||hasActiveBookings||!adminBookingsReady;
+ const endHidden=status.isOpen!==true&&!hasActiveBookings;
 
- // يظل زر الإنهاء متاحًا إذا كانت هناك حجوزات نشطة تحتاج إلى تنظيف
- $("endDay").disabled=!canControl(activeBarber)||(!status.isOpen&&!hasActiveBookings)||busy;
+ $("startDay").classList.toggle("hidden",startHidden);
+ $("endDay").classList.toggle("hidden",endHidden);
+
+ $("startDay").disabled=!canControl(activeBarber)||busy||!adminBookingsReady;
+ $("nextCustomer").disabled=!canControl(activeBarber)||status.isOpen!==true||busy;
+ $("endDay").disabled=!canControl(activeBarber)||busy;
 
  const host=$("todayBookings");host.innerHTML="";
  if(!todayList.length)host.innerHTML='<p class="note">لا توجد حجوزات اليوم لهذا الصنايعي.</p>';
@@ -409,14 +423,20 @@ function renderAdmin(){
 
 function listenAdminData(){
  cleanListeners();
+ adminBookingsReady=false;
+ renderAdmin();
+
  const bookingsQuery=query(collection(db,"bookings"),where("date","in",[today(),yesterday()]));
  listeners.push(onSnapshot(bookingsQuery,snap=>{
-  allBookings=snap.docs.map(d=>({id:d.id,...d.data()}));renderAdmin();
+  allBookings=snap.docs.map(d=>({id:d.id,...d.data()}));
+  adminBookingsReady=true;
+  renderAdmin();
  },error=>setMessage("خطأ تحميل الحجوزات: "+error.message)));
 
  BARBERS.forEach(barber=>{
   listeners.push(onSnapshot(statusRef(today(),barber.id),snap=>{
-   dayStatuses[barber.id]=snap.exists()?snap.data():{};renderAdmin();
+   dayStatuses[barber.id]=snap.exists()?snap.data():{};
+   renderAdmin();
   },error=>{
    console.error("Admin status error:",error);
    setMessage("خطأ تحميل حالة "+barber.name+": "+error.message);
@@ -429,37 +449,89 @@ async function book(){
  const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim();
  if(!name){$("customerMessage").textContent="اكتب اسمك الأول.";return}
  if(!/^(010|011|012|015)[0-9]{8}$/.test(phone)){$("customerMessage").textContent="رقم الموبايل غير صحيح.";return}
+
  const barber=selectedBarber,status=dayStatuses[barber.id];
  if(!status||status.isOpen!==true){$("customerMessage").textContent="الحجز مغلق مع هذا الصنايعي حاليًا.";$("confirmBooking").disabled=true;return}
 
- const button=$("confirmBooking");button.disabled=true;$("customerMessage").textContent="جاري تسجيل الحجز...";
- const date=today(),newBookingRef=doc(collection(db,"bookings")),sr=statusRef(date,barber.id),lr=lockRef(phone);
+ const button=$("confirmBooking");
+ button.disabled=true;
+ $("customerMessage").textContent="جاري تسجيل الحجز...";
+
+ const date=today(),newBookingRef=doc(collection(db,"bookings"));
+ const sr=statusRef(date,barber.id),lr=lockRef(phone);
+
  try{
   const authReady=await customerAuthReady;
   if(!authReady)throw new Error("تعذر تجهيز جلسة العميل. أعد تحميل الصفحة وحاول مرة أخرى.");
   if(auth.currentUser)await signOut(auth);
+
   let assignedNumber=0;
+
   await runTransaction(db,async tx=>{
-   const statusSnap=await tx.get(sr),lockSnap=await tx.get(lr);
+   const statusSnap=await tx.get(sr);
+   const lockSnap=await tx.get(lr);
+
    if(!statusSnap.exists())throw new Error("حالة اليوم غير موجودة.");
    const statusData=statusSnap.data();
+
    if(statusData.isOpen!==true)throw new Error("الحجز مغلق مع هذا الصنايعي.");
-   if(lockSnap.exists())throw new Error("رقم الموبايل لديه حجز نشط بالفعل في المحل.");
+
+   // فحص القفل القديم: الحجز النشط في نفس اليوم يمنع التكرار فقط.
+   // أما حجز يوم سابق فيتم إلغاؤه وتحرير القفل تلقائيًا.
+   if(lockSnap.exists()){
+    const lockData=lockSnap.data();
+    const oldBookingId=lockData.bookingId;
+
+    if(oldBookingId){
+     const oldRef=bookingRef(oldBookingId);
+     const oldSnap=await tx.get(oldRef);
+
+     if(oldSnap.exists()){
+      const oldData=oldSnap.data();
+      const oldIsActive=["waiting","current"].includes(oldData.status);
+
+      if(oldIsActive&&oldData.date===date){
+       throw new Error("رقم الموبايل لديه حجز نشط بالفعل في المحل.");
+      }
+
+      if(oldIsActive&&oldData.date!==date){
+       tx.update(oldRef,{
+        status:"cancelled",
+        cancelledAt:serverTimestamp(),
+        cancelReason:"انتهى يوم الحجز السابق"
+       });
+      }
+     }
+    }
+
+    tx.delete(lr);
+   }
+
    assignedNumber=Number(statusData.nextNumber)||1;
+
    tx.set(newBookingRef,{
     name,phone,date,barberId:barber.id,status:"waiting",queueNumber:assignedNumber,
-    createdAt:serverTimestamp(),expiresAt:Timestamp.fromDate(new Date(new Date().setHours(48,0,0,0)))
+    createdAt:serverTimestamp(),
+    expiresAt:Timestamp.fromDate(new Date(new Date().setHours(48,0,0,0)))
    });
+
    tx.set(lr,{bookingId:newBookingRef.id,phone,updatedAt:serverTimestamp()});
+
    tx.update(sr,{
-    nextNumber:assignedNumber+1,waitingCount:(Number(statusData.waitingCount)||0)+1,
-    lastBookingId:newBookingRef.id,lastPhone:phone,updatedAt:serverTimestamp()
+    nextNumber:assignedNumber+1,
+    waitingCount:(Number(statusData.waitingCount)||0)+1,
+    lastBookingId:newBookingRef.id,
+    lastPhone:phone,
+    updatedAt:serverTimestamp()
    });
   });
+
   $("bookingResult").textContent=`تم الحجز مع ${barber.name} — رقم دورك ${assignedNumber}`;
   $("customerMessage").textContent="احتفظ برقم دورك.";
   $("expectedNumber").textContent=`رقم دورك المؤكد: ${assignedNumber}`;
-  $("customerName").value="";$("customerPhone").value="";
+  $("customerName").value="";
+  $("customerPhone").value="";
+
  }catch(error){
   console.error("Booking error:",error);
   $("customerMessage").textContent=error.code?`${error.message} (${error.code})`:(error.message||"تعذر إتمام الحجز.");
@@ -469,19 +541,33 @@ async function book(){
  }
 }
 
-$("customerPhone").addEventListener("input",()=>{$("customerPhone").value=$("customerPhone").value.replace(/\D/g,"").slice(0,11)});
+$("customerPhone").addEventListener("input",()=>{
+ $("customerPhone").value=$("customerPhone").value.replace(/\D/g,"").slice(0,11);
+});
 $("confirmBooking").addEventListener("click",book);
 
 async function cancelBooking(booking){
+ if(busy)return;
  if(!confirm(`إلغاء حجز ${booking.name}؟`))return;
+
  try{
   await runTransaction(db,async tx=>{
-   const br=bookingRef(booking.id),lr=lockRef(booking.phone),sr=statusRef(today(),booking.barberId);
-   const bookingSnap=await tx.get(br),lockSnap=await tx.get(lr),statusSnap=await tx.get(sr);
+   const br=bookingRef(booking.id);
+   const lr=lockRef(booking.phone);
+   const sr=statusRef(today(),booking.barberId);
+
+   const bookingSnap=await tx.get(br);
+   const lockSnap=await tx.get(lr);
+   const statusSnap=await tx.get(sr);
+
    if(!bookingSnap.exists()||!["waiting","current"].includes(bookingSnap.data().status))throw new Error("الحجز لم يعد نشطًا.");
+
    const oldStatus=bookingSnap.data().status;
+
    tx.update(br,{status:"cancelled",cancelledAt:serverTimestamp()});
+
    if(lockSnap.exists()&&lockSnap.data().bookingId===booking.id)tx.delete(lr);
+
    if(statusSnap.exists()){
     const statusData=statusSnap.data();
     tx.update(sr,{
@@ -491,97 +577,219 @@ async function cancelBooking(booking){
     });
    }
   });
+
   setMessage("تم إلغاء الحجز وتحرير رقم الموبايل.");
- }catch(error){alert(error.message)}
+ }catch(error){
+  alert(error.message);
+ }
 }
 
-/* بدء اليوم - تحديث حالة الزر فور نجاح العملية */
+/* بدء اليوم: تغيير فوري للوحة الأدمن ثم الحفظ في Firebase */
 $("startDay").onclick=async()=>{
  if(!canControl(activeBarber)||busy)return;
  if(!confirm("بدء اليوم وفتح الحجوزات؟"))return;
 
  const barberId=activeBarber;
+ const date=today();
+ const sr=statusRef(date,barberId);
+ const previousStatus={...(dayStatuses[barberId]||{})};
+
  busy=true;
- $("startDay").disabled=true;
- $("startDay").textContent="جاري بدء اليوم...";
+
+ // تحديث محلي فوري قبل انتظار Firebase
+ dayStatuses[barberId]={
+  ...previousStatus,
+  date,barberId,
+  isOpen:true,
+  currentNumber:0,
+  waitingCount:0,
+  nextNumber:1
+ };
+
  renderAdmin();
+ setMessage("جاري فتح الحجوزات...");
 
  try{
-  const date=today(),sr=statusRef(date,barberId);
   await runTransaction(db,async tx=>{
    const snap=await tx.get(sr);
-   if(snap.exists()&&snap.data().isOpen===true)throw new Error("اليوم مفتوح بالفعل.");
+
+   if(snap.exists()&&snap.data().isOpen===true){
+    throw new Error("اليوم مفتوح بالفعل.");
+   }
+
    tx.set(sr,{
-    date,barberId,isOpen:true,currentNumber:0,waitingCount:0,nextNumber:1,
+    date,barberId,
+    isOpen:true,
+    currentNumber:0,
+    waitingCount:0,
+    nextNumber:1,
     updatedAt:serverTimestamp()
    },{merge:true});
   });
 
-  dayStatuses[barberId]={
-   ...(dayStatuses[barberId]||{}),
-   date,barberId,isOpen:true,currentNumber:0,waitingCount:0,nextNumber:1
-  };
   setMessage("تم فتح الحجوزات بنجاح.");
+
  }catch(error){
   console.error("Start day error:",error);
+  dayStatuses[barberId]=previousStatus;
   alert(error.message);
+  setMessage("لم يتم فتح اليوم: "+error.message);
+
  }finally{
   busy=false;
-  $("startDay").textContent="▶ بدء اليوم";
   renderAdmin();
  }
 };
 
-/* العميل التالي */
+/* العميل التالي: تحديث اسم العميل والدور فور الضغط */
 $("nextCustomer").onclick=async()=>{
  if(!canControl(activeBarber)||busy)return;
- const list=allBookings.filter(b=>b.date===today()&&b.barberId===activeBarber);
+
+ const barberId=activeBarber;
+ const date=today();
+ const sr=statusRef(date,barberId);
+
+ const list=allBookings
+  .filter(b=>b.date===date&&b.barberId===barberId)
+  .sort(bookingSort);
+
  const current=list.find(b=>b.status==="current");
- const next=list.filter(b=>b.status==="waiting").sort(bookingSort)[0];
- if(!current&&!next){setMessage("لا يوجد عملاء في الانتظار.");return}
+ const next=list.find(b=>b.status==="waiting");
+
+ if(!current&&!next){
+  setMessage("لا يوجد عملاء في الانتظار.");
+  return;
+ }
+
  if(!confirm("إنهاء الحالي واستدعاء التالي؟"))return;
- busy=true;renderAdmin();
+
+ const previousBookings=allBookings.map(b=>({...b}));
+ const previousStatus={...(dayStatuses[barberId]||{})};
+
+ busy=true;
+
+ // تغيير الواجهة فورًا قبل انتظار رد Firebase
+ allBookings=allBookings.map(b=>{
+  if(current&&b.id===current.id)return {...b,status:"completed"};
+  if(next&&b.id===next.id)return {...b,status:"current"};
+  return b;
+ });
+
+ dayStatuses[barberId]={
+  ...previousStatus,
+  currentNumber:next?Number(next.queueNumber):0,
+  waitingCount:Math.max(0,(Number(previousStatus.waitingCount)||0)-(next?1:0))
+ };
+
+ renderAdmin();
+ setMessage(next?`الدور الحالي الآن: ${next.name}`:"تم إنهاء آخر عميل.");
+
  try{
   await runTransaction(db,async tx=>{
-   const sr=statusRef(today(),activeBarber),statusSnap=await tx.get(sr);
-   if(!statusSnap.exists()||statusSnap.data().isOpen!==true)throw new Error("اليوم مغلق.");
-   let currentSnap=null,nextSnap=null,lockSnap=null;
-   if(current){currentSnap=await tx.get(bookingRef(current.id));lockSnap=await tx.get(lockRef(current.phone))}
-   if(next)nextSnap=await tx.get(bookingRef(next.id));
-   if(current&&(!currentSnap.exists()||currentSnap.data().status!=="current"))throw new Error("تغير الحجز الحالي، حدّث الصفحة.");
-   if(next&&(!nextSnap.exists()||nextSnap.data().status!=="waiting"))throw new Error("تغير الحجز التالي، حاول مرة أخرى.");
-   if(current){
-    tx.update(bookingRef(current.id),{status:"completed",completedAt:serverTimestamp()});
-    if(lockSnap.exists()&&lockSnap.data().bookingId===current.id)tx.delete(lockRef(current.phone));
+   const statusSnap=await tx.get(sr);
+
+   if(!statusSnap.exists()||statusSnap.data().isOpen!==true){
+    throw new Error("اليوم مغلق.");
    }
+
+   let currentSnap=null,nextSnap=null,lockSnap=null;
+
+   if(current){
+    currentSnap=await tx.get(bookingRef(current.id));
+    lockSnap=await tx.get(lockRef(current.phone));
+   }
+
+   if(next){
+    nextSnap=await tx.get(bookingRef(next.id));
+   }
+
+   if(current&&(!currentSnap.exists()||currentSnap.data().status!=="current")){
+    throw new Error("تغير الحجز الحالي، حاول مرة أخرى.");
+   }
+
+   if(next&&(!nextSnap.exists()||nextSnap.data().status!=="waiting")){
+    throw new Error("تغير الحجز التالي، حاول مرة أخرى.");
+   }
+
+   if(current){
+    tx.update(bookingRef(current.id),{
+     status:"completed",
+     completedAt:serverTimestamp()
+    });
+
+    if(lockSnap.exists()&&lockSnap.data().bookingId===current.id){
+     tx.delete(lockRef(current.phone));
+    }
+   }
+
    if(next){
     tx.update(bookingRef(next.id),{status:"current"});
-    tx.update(sr,{currentNumber:next.queueNumber,waitingCount:Math.max(0,(Number(statusSnap.data().waitingCount)||0)-1),updatedAt:serverTimestamp()});
+    tx.update(sr,{
+     currentNumber:next.queueNumber,
+     waitingCount:Math.max(0,(Number(statusSnap.data().waitingCount)||0)-1),
+     updatedAt:serverTimestamp()
+    });
    }else{
-    tx.update(sr,{currentNumber:0,waitingCount:0,updatedAt:serverTimestamp()});
+    tx.update(sr,{
+     currentNumber:0,
+     waitingCount:0,
+     updatedAt:serverTimestamp()
+    });
    }
   });
-  setMessage("تم تحديث الدور.");
- }catch(error){alert(error.message)}
- finally{busy=false;renderAdmin()}
+
+  setMessage(next?`تم استدعاء ${next.name} بنجاح.`:"تم إنهاء آخر عميل بنجاح.");
+
+ }catch(error){
+  console.error("Next customer error:",error);
+
+  // إعادة الحالة السابقة إذا فشلت العملية في Firebase
+  allBookings=previousBookings;
+  dayStatuses[barberId]=previousStatus;
+
+  alert(error.message);
+  setMessage("تعذر تحديث الدور: "+error.message);
+
+ }finally{
+  busy=false;
+  renderAdmin();
+ }
 };
 
-/* إنهاء اليوم - إغلاق الحجز أولًا ثم تنظيف الحجوزات والأقفال */
+/* إنهاء اليوم: إغلاق فوري ثم إلغاء كل الحجوزات غير المكتملة */
 $("endDay").onclick=async()=>{
  if(!canControl(activeBarber)||busy)return;
- if(!confirm("إنهاء اليوم وإغلاق الحجوزات؟"))return;
+ if(!confirm("إنهاء اليوم وإلغاء الحجوزات غير المكتملة؟"))return;
 
- const date=today(),barberId=activeBarber;
+ const date=today();
+ const barberId=activeBarber;
+ const sr=statusRef(date,barberId);
+
+ const previousStatus={...(dayStatuses[barberId]||{})};
+
  busy=true;
- setMessage("جاري إغلاق الحجوزات...");
+
+ // إغلاق اليوم في الواجهة فورًا
+ dayStatuses[barberId]={
+  ...previousStatus,
+  date,barberId,
+  isOpen:false,
+  currentNumber:0,
+  waitingCount:0
+ };
+
  renderAdmin();
+ setMessage("جاري إغلاق اليوم وإلغاء الحجوزات...");
 
  try{
-  // إغلاق باب الحجز أولًا؛ أي حجز متزامن سيُعاد فحص حالته ويرفض إذا أصبح اليوم مغلقًا.
+  // إغلاق الحجز في قاعدة البيانات أولًا
   await runTransaction(db,async tx=>{
-   const sr=statusRef(date,barberId);
    const statusSnap=await tx.get(sr);
-   if(!statusSnap.exists())throw new Error("حالة اليوم غير موجودة.");
+
+   if(!statusSnap.exists()){
+    throw new Error("حالة اليوم غير موجودة.");
+   }
+
    tx.update(sr,{
     isOpen:false,
     currentNumber:0,
@@ -590,91 +798,148 @@ $("endDay").onclick=async()=>{
    });
   });
 
-  // تحديث الواجهة مباشرة بعد إغلاق اليوم.
-  dayStatuses[barberId]={
-   ...(dayStatuses[barberId]||{}),
-   date,barberId,isOpen:false,currentNumber:0,waitingCount:0
-  };
-  renderAdmin();
-
-  setMessage("تم إغلاق الحجز. جاري تحميل الحجوزات النشطة...");
+  setMessage("تم إغلاق الحجز. جاري إلغاء الحجوزات غير المكتملة...");
 
   const q=query(
    collection(db,"bookings"),
    where("date","==",date),
    where("barberId","==",barberId)
   );
-  const snap=await getDocs(q);
-  const active=snap.docs.filter(d=>["waiting","current"].includes(d.data().status));
 
-  setMessage(`تم العثور على ${active.length} حجز نشط. جاري تجهيز التحديث...`);
+  const snap=await getDocs(q);
+
+  const active=snap.docs.filter(d=>
+   ["waiting","current"].includes(d.data().status)
+  );
 
   const operations=[];
   const READ_GROUP_SIZE=40;
 
+  // قراءة أقفال الموبايلات للتأكد من حذف القفل الخاص بالحجز نفسه فقط
   for(let i=0;i<active.length;i+=READ_GROUP_SIZE){
    const group=active.slice(i,i+READ_GROUP_SIZE);
+
    const lockResults=await Promise.all(group.map(async bookingDoc=>{
     const phone=bookingDoc.data().phone;
     if(!phone)return null;
+
     const lockReference=lockRef(phone);
     const lockSnapshot=await getDoc(lockReference);
-    if(lockSnapshot.exists()&&lockSnapshot.data().bookingId===bookingDoc.id)return lockReference;
+
+    if(lockSnapshot.exists()&&lockSnapshot.data().bookingId===bookingDoc.id){
+     return lockReference;
+    }
+
     return null;
    }));
 
    group.forEach((bookingDoc,index)=>{
     operations.push({
-     type:"update",ref:bookingDoc.ref,
-     data:{status:"ended",endedAt:serverTimestamp()}
+     type:"update",
+     ref:bookingDoc.ref,
+     data:{
+      status:"cancelled",
+      cancelledAt:serverTimestamp(),
+      cancelReason:"انتهى اليوم ولم يكتمل الحجز"
+     }
     });
+
     const matchingLock=lockResults[index];
-    if(matchingLock)operations.push({type:"delete",ref:matchingLock});
+
+    if(matchingLock){
+     operations.push({type:"delete",ref:matchingLock});
+    }
    });
 
-   setMessage(`جاري تجهيز الحجوزات... ${Math.min(i+group.length,active.length)} من ${active.length}`);
+   setMessage(`جاري تجهيز الإلغاء... ${Math.min(i+group.length,active.length)} من ${active.length}`);
   }
 
   const BATCH_LIMIT=400;
+
   for(let i=0;i<operations.length;i+=BATCH_LIMIT){
    const batch=writeBatch(db);
    const chunk=operations.slice(i,i+BATCH_LIMIT);
+
    chunk.forEach(operation=>{
-    if(operation.type==="update")batch.update(operation.ref,operation.data);
-    else batch.delete(operation.ref);
+    if(operation.type==="update"){
+     batch.update(operation.ref,operation.data);
+    }else{
+     batch.delete(operation.ref);
+    }
    });
+
    await batch.commit();
-   setMessage(`جاري تحديث الحجوزات... ${Math.min(i+chunk.length,operations.length)} من ${operations.length} عملية`);
+
+   setMessage(`جاري إلغاء الحجوزات... ${Math.min(i+chunk.length,operations.length)} من ${operations.length}`);
   }
 
-  setMessage("تم إنهاء اليوم وإغلاق الحجوزات وتحرير أرقام الموبايلات بنجاح.");
+  // تحديث قائمة الأدمن محليًا بعد نجاح الإلغاء
+  const cancelledIds=new Set(active.map(d=>d.id));
+
+  allBookings=allBookings.map(b=>
+   cancelledIds.has(b.id)
+    ?{...b,status:"cancelled"}
+    :b
+  );
+
+  dayStatuses[barberId]={
+   ...dayStatuses[barberId],
+   isOpen:false,
+   currentNumber:0,
+   waitingCount:0
+  };
+
+  renderAdmin();
+
+  setMessage(`تم إنهاء اليوم وإلغاء ${active.length} حجز غير مكتمل وتحرير أرقام الموبايلات.`);
 
  }catch(error){
   console.error("End day error:",error);
-  setMessage("تعذر إكمال إنهاء اليوم: "+error.message);
-  alert("تعذر إكمال إنهاء اليوم: "+error.message);
+
+  // اليوم يظل مغلقًا إذا كان قد تم إغلاقه بنجاح.
+  // يظل زر استكمال الإنهاء ظاهرًا طالما توجد حجوزات نشطة.
+  setMessage("تم إغلاق الحجز، لكن تعذر إكمال إلغاء بعض الحجوزات: "+error.message);
+  alert("تعذر إكمال إلغاء الحجوزات: "+error.message);
+
  }finally{
   busy=false;
   renderAdmin();
  }
 };
 
-$("toggleArchive").onclick=()=>{$("archiveBookings").classList.toggle("hidden")};
+$("toggleArchive").onclick=()=>{
+ $("archiveBookings").classList.toggle("hidden");
+};
 
 $("logoutButton").onclick=async()=>{
- try{await signOut(auth);location.hash="admin";location.reload()}
- catch(error){alert("تعذر تسجيل الخروج: "+error.message)}
+ try{
+  await signOut(auth);
+  location.hash="admin";
+  location.reload();
+ }catch(error){
+  alert("تعذر تسجيل الخروج: "+error.message);
+ }
 };
 
 $("loginButton").onclick=async()=>{
- const email=loginEmail($("loginName").value),password=$("loginPassword").value;
- if(!email||!password){$("loginMessage").textContent="اكتب البريد الإلكتروني أو اسم المستخدم وكلمة المرور.";return}
- const button=$("loginButton");button.disabled=true;$("loginMessage").textContent="جاري تسجيل الدخول...";
+ const email=loginEmail($("loginName").value);
+ const password=$("loginPassword").value;
+
+ if(!email||!password){
+  $("loginMessage").textContent="اكتب البريد الإلكتروني أو اسم المستخدم وكلمة المرور.";
+  return;
+ }
+
+ const button=$("loginButton");
+ button.disabled=true;
+ $("loginMessage").textContent="جاري تسجيل الدخول...";
+
  try{
   await signInWithEmailAndPassword(auth,email,password);
   $("loginMessage").textContent="تم تسجيل الدخول، جاري فتح لوحة التحكم...";
  }catch(error){
   console.error("Login error:",error);
+
   const messages={
    "auth/invalid-credential":"اسم المستخدم أو كلمة المرور غير صحيحة.",
    "auth/user-not-found":"الحساب غير موجود في Firebase Authentication.",
@@ -683,37 +948,65 @@ $("loginButton").onclick=async()=>{
    "auth/too-many-requests":"محاولات كثيرة، انتظر قليلًا ثم حاول مرة أخرى.",
    "auth/network-request-failed":"مشكلة في الإنترنت، تأكد من الاتصال."
   };
+
   $("loginMessage").textContent=messages[error.code]||"فشل تسجيل الدخول: "+error.code;
- }finally{button.disabled=false}
+
+ }finally{
+  button.disabled=false;
+ }
 };
 
 onAuthStateChanged(auth,async user=>{
  $("adminArea").classList.add("hidden");
+
  if(!adminRoute)return;
+
  if(!user){
   $("loginArea").classList.remove("hidden");
-  cleanListeners();accountRole=null;accountBarber=null;return;
+  cleanListeners();
+  accountRole=null;
+  accountBarber=null;
+  return;
  }
+
  try{
   if(user.email==="sa2549738@gmail.com"){
    const adminSnap=await getDoc(doc(db,"admins",user.email));
-   if(!adminSnap.exists()||adminSnap.data().uid!==user.uid)throw new Error("تم تسجيل الدخول، لكن وثيقة الإدارة أو UID غير مطابق.");
-   accountRole="admin";accountBarber=null;
+
+   if(!adminSnap.exists()||adminSnap.data().uid!==user.uid){
+    throw new Error("تم تسجيل الدخول، لكن وثيقة الإدارة أو UID غير مطابق.");
+   }
+
+   accountRole="admin";
+   accountBarber=null;
    $("accountLabel").textContent="الإدارة — صلاحية كاملة";
+
   }else{
    const barber=BARBERS.find(b=>b.uid===user.uid);
-   if(!barber)throw new Error("هذا الحساب غير مسجل كإدارة أو صنايعي.");
-   accountRole="barber";accountBarber=barber.id;
+
+   if(!barber){
+    throw new Error("هذا الحساب غير مسجل كإدارة أو صنايعي.");
+   }
+
+   accountRole="barber";
+   accountBarber=barber.id;
    $("accountLabel").textContent="حساب الصنايعي: "+barber.name;
   }
+
   activeBarber=accountBarber||"ahmed";
+
   $("loginArea").classList.add("hidden");
   $("adminArea").classList.remove("hidden");
-  drawTabs();listenAdminData();
+
+  drawTabs();
+  listenAdminData();
+
  }catch(error){
   console.error("Account verification error:",error);
+
   $("loginArea").classList.remove("hidden");
   $("loginMessage").textContent=error.message;
+
   await signOut(auth);
  }
 });
@@ -722,10 +1015,15 @@ if(!adminRoute)listenCustomerStatuses();
 
 }catch(error){
  console.error("Firebase initialization error:",error);
+
  const loginMessage=document.getElementById("loginMessage");
  const customerMessage=document.getElementById("customerMessage");
+
  if(loginMessage)loginMessage.textContent="تعذر تحميل Firebase: "+error.message;
- if(customerMessage)customerMessage.textContent="تعذر الاتصال بالخدمة. تأكد من الإنترنت ثم أعد تحميل الصفحة.";
+
+ if(customerMessage){
+  customerMessage.textContent="تعذر الاتصال بالخدمة. تأكد من الإنترنت ثم أعد تحميل الصفحة.";
+ }
 }
 </script>
 </body>
