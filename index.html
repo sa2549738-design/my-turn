@@ -266,6 +266,12 @@ let selectedBarber=null,activeBarber=null,accountRole=null,accountBarber=null;
 let allBookings=[],dayStatuses={},listeners=[],busy=false;
 let adminBookingsReady=false;
 
+/* بيانات استماع حجوزات اليوم والأرشيف */
+let todayAdminBookings=[];
+let yesterdayAdminBookings=[];
+let todayBookingsReady=false;
+let yesterdayBookingsReady=false;
+
 function today(){
  const d=new Date();
  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -278,6 +284,82 @@ function statusRef(date,bid){return doc(db,"publicStatus",`${date}_${bid}`)}
 function lockRef(phone){return doc(db,"phoneLocks",phone)}
 function bookingRef(id){return doc(db,"bookings",id)}
 function cleanListeners(){listeners.forEach(unsub=>{try{unsub()}catch(e){}});listeners=[]}
+
+/* حفظ واسترجاع تذكرة العميل من نفس الجهاز والمتصفح */
+const SAVED_TICKET_KEY="myTurnSavedBooking";
+
+function saveCustomerTicket(ticket){
+ try{
+  localStorage.setItem(SAVED_TICKET_KEY,JSON.stringify(ticket));
+  return true;
+ }catch(error){
+  console.error("Could not save customer ticket:",error);
+  return false;
+ }
+}
+
+function getSavedCustomerTicket(){
+ try{
+  const raw=localStorage.getItem(SAVED_TICKET_KEY);
+  if(!raw)return null;
+
+  const saved=JSON.parse(raw);
+
+  if(!saved||saved.date!==today())return null;
+  if(!saved.queueNumber||!saved.barberId||!saved.name)return null;
+
+  const barber=BARBERS.find(b=>b.id===saved.barberId);
+  if(!barber)return null;
+
+  return {
+   ...saved,
+   barberName:barber.name
+  };
+ }catch(error){
+  console.error("Could not restore customer ticket:",error);
+  return null;
+ }
+}
+
+function restoreCustomerTicket(){
+ if(adminRoute)return;
+
+ const saved=getSavedCustomerTicket();
+ if(!saved)return;
+
+ $("bookingResult").textContent=
+  `حجزك محفوظ مع ${saved.barberName} — رقم دورك ${saved.queueNumber}`;
+
+ $("selectedBarberLabel").textContent=
+  `آخر حجز: ${saved.barberName}`;
+
+ $("expectedNumber").textContent=
+  `رقم دورك المحفوظ: ${saved.queueNumber}`;
+
+ $("customerMessage").textContent=
+  "تم استرجاع آخر حجز لك على هذا الجهاز.";
+
+ $("customerName").value=saved.name;
+ $("customerPhone").value=saved.phone||"";
+
+ selectedBarber=BARBERS.find(b=>b.id===saved.barberId);
+
+ if(selectedBarber){
+  document.querySelectorAll(".barber-card").forEach(card=>{
+   card.style.borderColor="#705a32";
+  });
+  $("card-"+selectedBarber.id).style.borderColor="#f0cc77";
+ }
+}
+
+/* تحديث رقم الدور الجاري الظاهر للعملاء */
+function updatePublicCurrentNumber(barber,data){
+ const raw=data?.currentNumber;
+ const number=Number(raw);
+
+ $("pub-"+barber.id).textContent=
+  Number.isFinite(number)&&number>0?String(number):"--";
+}
 
 function updateExpectedNumber(){
  const expected=$("expectedNumber"),button=$("confirmBooking");
@@ -304,6 +386,9 @@ function updateExpectedNumber(){
  button.disabled=false;
 }
 
+/* استرجاع التذكرة عند فتح صفحة العميل */
+restoreCustomerTicket();
+
 document.querySelectorAll("[data-barber]").forEach(button=>{
  button.addEventListener("click",()=>{
   const barber=BARBERS.find(b=>b.id===button.dataset.barber);
@@ -311,7 +396,12 @@ document.querySelectorAll("[data-barber]").forEach(button=>{
   selectedBarber=barber;
   $("selectedBarberLabel").textContent="الصنايعي المختار: "+barber.name;
   $("customerMessage").textContent="تم اختيار "+barber.name;
-  $("bookingResult").textContent="";
+
+  const saved=getSavedCustomerTicket();
+  if(!saved){
+   $("bookingResult").textContent="";
+  }
+
   document.querySelectorAll(".barber-card").forEach(card=>card.style.borderColor="#705a32");
   $("card-"+barber.id).style.borderColor="#f0cc77";
   updateExpectedNumber();
@@ -323,9 +413,12 @@ function listenCustomerStatuses(){
   const unsub=onSnapshot(statusRef(today(),barber.id),snap=>{
    const data=snap.exists()?snap.data():{};
    dayStatuses[barber.id]=data;
-   $("pub-"+barber.id).textContent=(Number(data.currentNumber)||0)>0?Number(data.currentNumber):"--";
+
+   updatePublicCurrentNumber(barber,data);
+
    $("open-"+barber.id).textContent=data.isOpen===true?"الحجز مفتوح":"الحجز مغلق";
    document.querySelector(`[data-barber="${barber.id}"]`).disabled=data.isOpen!==true;
+
    if(selectedBarber?.id===barber.id)updateExpectedNumber();
   },error=>{
    $("open-"+barber.id).textContent="تعذر تحميل الحالة";
@@ -400,7 +493,6 @@ function renderAdmin(){
  $("waitingCount").textContent=waiting.length;
  $("currentCustomer").textContent=currentNumber>0?(current?`${currentNumber} - ${current.name}`:`${currentNumber}`):"لا يوجد";
 
- // إظهار الزر المناسب حسب حالة اليوم، وتحديثه محليًا فور الضغط.
  const startHidden=status.isOpen===true||hasActiveBookings||!adminBookingsReady;
  const endHidden=status.isOpen!==true&&!hasActiveBookings;
 
@@ -421,17 +513,53 @@ function renderAdmin(){
  archive.forEach(booking=>$("archiveBookings").appendChild(makeBookingRow(booking,false)));
 }
 
+/* دمج استماع اليوم والأرشيف */
+function combineAdminBookings(){
+ allBookings=[...todayAdminBookings,...yesterdayAdminBookings];
+ adminBookingsReady=todayBookingsReady&&yesterdayBookingsReady;
+ renderAdmin();
+}
+
 function listenAdminData(){
  cleanListeners();
+
  adminBookingsReady=false;
+ todayBookingsReady=false;
+ yesterdayBookingsReady=false;
+ todayAdminBookings=[];
+ yesterdayAdminBookings=[];
+
  renderAdmin();
 
- const bookingsQuery=query(collection(db,"bookings"),where("date","in",[today(),yesterday()]));
- listeners.push(onSnapshot(bookingsQuery,snap=>{
-  allBookings=snap.docs.map(d=>({id:d.id,...d.data()}));
-  adminBookingsReady=true;
-  renderAdmin();
- },error=>setMessage("خطأ تحميل الحجوزات: "+error.message)));
+ /* استماع مستقل لحجوزات اليوم */
+ const todayQuery=query(
+  collection(db,"bookings"),
+  where("date","==",today())
+ );
+
+ listeners.push(onSnapshot(todayQuery,snap=>{
+  todayAdminBookings=snap.docs.map(d=>({id:d.id,...d.data()}));
+  todayBookingsReady=true;
+  combineAdminBookings();
+ },error=>{
+  console.error("Today's bookings listener error:",error);
+  setMessage("خطأ تحميل حجوزات اليوم: "+error.message);
+ }));
+
+ /* استماع مستقل لأرشيف امبارح */
+ const yesterdayQuery=query(
+  collection(db,"bookings"),
+  where("date","==",yesterday())
+ );
+
+ listeners.push(onSnapshot(yesterdayQuery,snap=>{
+  yesterdayAdminBookings=snap.docs.map(d=>({id:d.id,...d.data()}));
+  yesterdayBookingsReady=true;
+  combineAdminBookings();
+ },error=>{
+  console.error("Yesterday bookings listener error:",error);
+  setMessage("خطأ تحميل الأرشيف: "+error.message);
+ }));
 
  BARBERS.forEach(barber=>{
   listeners.push(onSnapshot(statusRef(today(),barber.id),snap=>{
@@ -476,8 +604,6 @@ async function book(){
 
    if(statusData.isOpen!==true)throw new Error("الحجز مغلق مع هذا الصنايعي.");
 
-   // فحص القفل القديم: الحجز النشط في نفس اليوم يمنع التكرار فقط.
-   // أما حجز يوم سابق فيتم إلغاؤه وتحرير القفل تلقائيًا.
    if(lockSnap.exists()){
     const lockData=lockSnap.data();
     const oldBookingId=lockData.bookingId;
@@ -526,9 +652,24 @@ async function book(){
    });
   });
 
+  /* حفظ التذكرة بعد نجاح الحجز في Firebase */
+  const savedTicket={
+   bookingId:newBookingRef.id,
+   name,
+   phone,
+   date,
+   barberId:barber.id,
+   barberName:barber.name,
+   queueNumber:assignedNumber
+  };
+
+  saveCustomerTicket(savedTicket);
+
   $("bookingResult").textContent=`تم الحجز مع ${barber.name} — رقم دورك ${assignedNumber}`;
   $("customerMessage").textContent="احتفظ برقم دورك.";
   $("expectedNumber").textContent=`رقم دورك المؤكد: ${assignedNumber}`;
+  $("selectedBarberLabel").textContent=`آخر حجز: ${barber.name}`;
+
   $("customerName").value="";
   $("customerPhone").value="";
 
@@ -584,7 +725,7 @@ async function cancelBooking(booking){
  }
 }
 
-/* بدء اليوم: تغيير فوري للوحة الأدمن ثم الحفظ في Firebase */
+/* بدء اليوم */
 $("startDay").onclick=async()=>{
  if(!canControl(activeBarber)||busy)return;
  if(!confirm("بدء اليوم وفتح الحجوزات؟"))return;
@@ -596,7 +737,6 @@ $("startDay").onclick=async()=>{
 
  busy=true;
 
- // تحديث محلي فوري قبل انتظار Firebase
  dayStatuses[barberId]={
   ...previousStatus,
   date,barberId,
@@ -641,7 +781,7 @@ $("startDay").onclick=async()=>{
  }
 };
 
-/* العميل التالي: تحديث اسم العميل والدور فور الضغط */
+/* العميل التالي */
 $("nextCustomer").onclick=async()=>{
  if(!canControl(activeBarber)||busy)return;
 
@@ -668,7 +808,6 @@ $("nextCustomer").onclick=async()=>{
 
  busy=true;
 
- // تغيير الواجهة فورًا قبل انتظار رد Firebase
  allBookings=allBookings.map(b=>{
   if(current&&b.id===current.id)return {...b,status:"completed"};
   if(next&&b.id===next.id)return {...b,status:"current"};
@@ -743,7 +882,6 @@ $("nextCustomer").onclick=async()=>{
  }catch(error){
   console.error("Next customer error:",error);
 
-  // إعادة الحالة السابقة إذا فشلت العملية في Firebase
   allBookings=previousBookings;
   dayStatuses[barberId]=previousStatus;
 
@@ -756,7 +894,7 @@ $("nextCustomer").onclick=async()=>{
  }
 };
 
-/* إنهاء اليوم: إغلاق فوري ثم إلغاء كل الحجوزات غير المكتملة */
+/* إنهاء اليوم */
 $("endDay").onclick=async()=>{
  if(!canControl(activeBarber)||busy)return;
  if(!confirm("إنهاء اليوم وإلغاء الحجوزات غير المكتملة؟"))return;
@@ -769,7 +907,6 @@ $("endDay").onclick=async()=>{
 
  busy=true;
 
- // إغلاق اليوم في الواجهة فورًا
  dayStatuses[barberId]={
   ...previousStatus,
   date,barberId,
@@ -782,7 +919,6 @@ $("endDay").onclick=async()=>{
  setMessage("جاري إغلاق اليوم وإلغاء الحجوزات...");
 
  try{
-  // إغلاق الحجز في قاعدة البيانات أولًا
   await runTransaction(db,async tx=>{
    const statusSnap=await tx.get(sr);
 
@@ -815,7 +951,6 @@ $("endDay").onclick=async()=>{
   const operations=[];
   const READ_GROUP_SIZE=40;
 
-  // قراءة أقفال الموبايلات للتأكد من حذف القفل الخاص بالحجز نفسه فقط
   for(let i=0;i<active.length;i+=READ_GROUP_SIZE){
    const group=active.slice(i,i+READ_GROUP_SIZE);
 
@@ -873,7 +1008,6 @@ $("endDay").onclick=async()=>{
    setMessage(`جاري إلغاء الحجوزات... ${Math.min(i+chunk.length,operations.length)} من ${operations.length}`);
   }
 
-  // تحديث قائمة الأدمن محليًا بعد نجاح الإلغاء
   const cancelledIds=new Set(active.map(d=>d.id));
 
   allBookings=allBookings.map(b=>
@@ -896,8 +1030,6 @@ $("endDay").onclick=async()=>{
  }catch(error){
   console.error("End day error:",error);
 
-  // اليوم يظل مغلقًا إذا كان قد تم إغلاقه بنجاح.
-  // يظل زر استكمال الإنهاء ظاهرًا طالما توجد حجوزات نشطة.
   setMessage("تم إغلاق الحجز، لكن تعذر إكمال إلغاء بعض الحجوزات: "+error.message);
   alert("تعذر إكمال إلغاء الحجوزات: "+error.message);
 
