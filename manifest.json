@@ -1,26 +1,29 @@
+
 {
-  "id": "/my-turn/",
-  "name": "GOLDEN CUT",
-  "short_name": "دورك",
-  "description": "تطبيق GOLDEN CUT لحجز الدور بسهولة",
-  "start_url": "/my-turn/",
-  "scope": "/my-turn/",
-  "display": "standalone",
-  "orientation": "any",
+  "background_color": "#101d36",
   "dir": "rtl",
+  "display": "standalone",
+  "name": "MY TURN ADMIN",
+  "orientation": "portrait",
+  "scope": "/my-turn/",
+  "short_name": "ADMIN",
+  "start_url": "/my-turn/admin.html",
+  "theme_color": "#101d36",
+  "id": "/my-turn/admin.html",
+  "description": "صفحة الإدارة لمحل الحلاقة GOLDEN CUT",
   "lang": "ar",
-  "background_color": "#101010",
-  "theme_color": "#D8B15C",
   "icons": [
     {
-      "src": "/my-turn/Logo.png",
+      "src": "/my-turn/IMG-20261222-WA0037.jpg",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/jpeg",
+      "purpose": "any"
     },
     {
-      "src": "/my-turn/Logo-512.png",
+      "src": "/my-turn/admin-512.jpg",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ]
 }
