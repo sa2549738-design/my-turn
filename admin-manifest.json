@@ -1,14 +1,23 @@
+
 {
   "background_color": "#101d36",
   "dir": "rtl",
   "display": "standalone",
-  "name": "My turn admin",
+  "name": "MY TURN ADMIN",
   "orientation": "portrait",
   "scope": "/my-turn/",
-  "short_name": "admin",
-  "start_url": "/admjn.html",
+  "short_name": "ADMIN",
+  "start_url": "/my-turn/admin.html",
   "theme_color": "#101d36",
-  "id": "My turn admin",
-  "description": "صفحة الادارة لمحل الحلاقة",
-  "lang": "ar"
+  "id": "/my-turn/admin.html",
+  "description": "صفحة الإدارة لمحل الحلاقة",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "/my-turn/admin-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
