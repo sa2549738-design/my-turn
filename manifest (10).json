@@ -1,0 +1,14 @@
+{
+  "background_color": "#101d36",
+  "dir": "rtl",
+  "display": "standalone",
+  "name": "My turn admin",
+  "orientation": "portrait",
+  "scope": "/my-turn/",
+  "short_name": "admin",
+  "start_url": "/admjn.html",
+  "theme_color": "#101d36",
+  "id": "My turn admin",
+  "description": "صفحة الادارة لمحل الحلاقة",
+  "lang": "ar"
+}
