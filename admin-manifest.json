@@ -1,6 +1,6 @@
 
 {
-  "background_color": "#101d36",
+  "background_color": "#101010",
   "dir": "rtl",
   "display": "standalone",
   "name": "MY TURN ADMIN",
@@ -8,7 +8,7 @@
   "scope": "/my-turn/",
   "short_name": "ADMIN",
   "start_url": "/my-turn/admin.html",
-  "theme_color": "#101d36",
+  "theme_color": "#101010",
   "id": "/my-turn/admin.html",
   "description": "صفحة الإدارة لمحل الحلاقة GOLDEN CUT",
   "lang": "ar",
