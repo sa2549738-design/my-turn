@@ -1,0 +1,10 @@
+{
+  "name": "MY TURN ADMIN",
+  "short_name": "ADMIN",
+  "start_url": "./#admin",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101010",
+  "theme_color": "#101010",
+  "orientation": "portrait"
+}
