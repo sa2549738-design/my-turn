@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -629,6 +630,7 @@ function queueDateSort(a,b){
   (Number(a.queueNumber)||0)-(Number(b.queueNumber)||0)||bookingSort(a,b);
 }
 
+/* كل الصنايعية يقدروا يتنقلوا بين اللوحات الثلاث */
 function drawTabs(){
  const host=$("barberTabs");
  host.innerHTML="";
@@ -637,10 +639,9 @@ function drawTabs(){
   const btn=document.createElement("button");
   btn.textContent=b.name;
   btn.className=b.id===activeBarber?"selected":"";
-  btn.disabled=accountRole==="barber"&&accountBarber!==b.id;
 
   btn.onclick=()=>{
-   if(busy||btn.disabled)return;
+   if(busy)return;
    activeBarber=b.id;
    drawTabs();
    renderAdmin();
@@ -786,21 +787,17 @@ function renderAdmin(){
  archive.forEach(b=>$("archiveBookings").appendChild(makeBookingRow(b,canControl(activeBarber))));
 }
 
+/* تحميل حجوزات الصنايعية الثلاثة لكل حساب صنايعي */
 function listenAdminData(){
  cleanListeners();
  allBookings=[];
  renderAdmin();
 
- const queryParts=[
+ const bookingsQuery=query(
+  collection(db,"bookings"),
   where("date",">=",yesterday()),
   where("date","<=",addDays(today(),6))
- ];
-
- if(accountRole==="barber"){
-  queryParts.push(where("barberId","==",accountBarber));
- }
-
- const bookingsQuery=query(collection(db,"bookings"),...queryParts);
+ );
 
  listeners.push(onSnapshot(bookingsQuery,snap=>{
   allBookings=snap.docs.map(d=>({id:d.id,...d.data()}));
@@ -961,7 +958,7 @@ $("confirmBooking").addEventListener("click",book);
 
 /* إلغاء الحجز من لوحة التحكم */
 async function cancelBooking(booking){
- if(busy)return;
+ if(busy||!canControl(booking.barberId))return;
  if(!confirm(`إلغاء حجز ${booking.name}؟`))return;
 
  busy=true;
