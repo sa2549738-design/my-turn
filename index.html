@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -247,7 +248,7 @@ const {initializeApp}=firebaseApp;
 const {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}=firebaseAuth;
 const {
  getFirestore,collection,doc,getDoc,onSnapshot,query,where,
- runTransaction,serverTimestamp,Timestamp,updateDoc
+ runTransaction,serverTimestamp,Timestamp
 }=firebaseStore;
 
 const firebaseConfig={
@@ -323,20 +324,6 @@ $("bookingDate").value=minDate;
 
 function isDateAllowed(date){
  return date>=today()&&date<=addDays(today(),6);
-}
-
-/* إغلاق اليوم السابق تلقائيًا دون حذف الحجوزات */
-async function automaticMidnightClose(){
- const previousDate=yesterday();
- for(const barber of BARBERS){
-  try{
-   const ref=statusRef(previousDate,barber.id);
-   const snap=await getDoc(ref);
-   if(snap.exists()&&snap.data().isOpen===true){
-    await updateDoc(ref,{isOpen:false,closedAt:serverTimestamp(),updatedAt:serverTimestamp()});
-   }
-  }catch(e){console.error("Previous day close:",barber.id,e)}
- }
 }
 
 /* حجوزات العميل المحلية: الاحتفاظ بأكثر من حجز */
@@ -582,11 +569,21 @@ function listenAdminData(){
  allBookings=[];
  renderAdmin();
 
- const bookingsQuery=query(
-  collection(db,"bookings"),
+ /* حساب الصنايعي يقرأ حجوزاته فقط حتى تتوافق الاستعلامات مع Firestore Rules */
+ const queryParts=[
   where("date",">=",yesterday()),
   where("date","<=",addDays(today(),6))
+ ];
+
+ if(accountRole==="barber"){
+  queryParts.push(where("barberId","==",accountBarber));
+ }
+
+ const bookingsQuery=query(
+  collection(db,"bookings"),
+  ...queryParts
  );
+
  listeners.push(onSnapshot(bookingsQuery,snap=>{
   allBookings=snap.docs.map(d=>({id:d.id,...d.data()}));
   renderAdmin();
@@ -634,12 +631,8 @@ async function book(){
   if(auth.currentUser)await signOut(auth);
 
   await runTransaction(db,async tx=>{
+   /* قراءة الحالة العامة فقط؛ لا نقرأ phoneLocks من حساب العميل */
    const statusSnap=await tx.get(sr);
-   const lockSnap=await tx.get(lr);
-
-   if(lockSnap.exists()){
-    throw new Error("رقم الموبايل لديه حجز مسجل بالفعل في هذا التاريخ.");
-   }
 
    let statusData;
    if(statusSnap.exists()){
@@ -657,6 +650,7 @@ async function book(){
     expiresAt:Timestamp.fromDate(new Date(date+"T23:59:59"))
    });
 
+   /* إنشاء القفل مباشرة؛ Firestore يرفض الإنشاء إذا كان القفل موجودًا */
    tx.set(lr,{
     bookingId:newBookingRef.id,
     phone,
@@ -672,7 +666,6 @@ async function book(){
     waitingCount:(Number(statusData.waitingCount)||0)+1,
     nextNumber:assignedNumber+1,
     lastBookingId:newBookingRef.id,
-    lastPhone:phone,
     updatedAt:serverTimestamp()
    },{merge:true});
   });
@@ -891,7 +884,6 @@ onAuthStateChanged(auth,async user=>{
  }
 });
 
-await automaticMidnightClose();
 if(!adminRoute)listenCustomerStatuses();
 
 }catch(error){
