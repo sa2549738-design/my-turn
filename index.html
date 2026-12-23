@@ -139,18 +139,21 @@ footer{padding:20px;color:#777}
   <div class="barber-grid">
    <div class="barber-card" id="card-ahmed">
     <div class="barber-name">أحمد سعيد</div>
+    <p>رقم التليفون: 01206416859</p>
     <p class="current-label">الدور الجاري: <span class="current-number" id="pub-ahmed">--</span></p>
     <p id="open-ahmed">جاري تحميل الحالة...</p>
     <button type="button" data-barber="ahmed">احجز مع أحمد سعيد</button>
    </div>
    <div class="barber-card" id="card-mohamed">
     <div class="barber-name">محمد سعيد</div>
+    <p>رقم التليفون: 01279109926</p>
     <p class="current-label">الدور الجاري: <span class="current-number" id="pub-mohamed">--</span></p>
     <p id="open-mohamed">جاري تحميل الحالة...</p>
     <button type="button" data-barber="mohamed">احجز مع محمد سعيد</button>
    </div>
    <div class="barber-card" id="card-karim">
     <div class="barber-name">كريم أحمد</div>
+    <p>رقم التليفون: 01206416851</p>
     <p class="current-label">الدور الجاري: <span class="current-number" id="pub-karim">--</span></p>
     <p id="open-karim">جاري تحميل الحالة...</p>
     <button type="button" data-barber="karim">احجز مع كريم أحمد</button>
@@ -558,7 +561,7 @@ function listenAdminData(){
   yesterdayBookingsReady=true;
   combineAdminBookings();
  },error=>{
-  console.error("Yesterday bookings listener error:",error);
+  console.error("Yesterday's bookings listener error:",error);
   setMessage("خطأ تحميل الأرشيف: "+error.message);
  }));
 
