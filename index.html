@@ -5,12 +5,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101010">
-
-<!-- إعدادات تشغيل التطبيق بشكل مستقل على الآيفون -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="MY TURN">
-
 <link rel="apple-touch-icon" href="./Logo-512.png">
 <title>MY TURN | GOLDEN CUT</title>
 
@@ -66,6 +63,7 @@ footer{padding:20px;color:#777}
 .ticket-card p{color:#bbb;font-size:13px;line-height:1.8;margin:7px 0}
 .status-open{color:#9de0a8!important}
 .status-closed{color:#ffaaaa!important}
+
 #adminArea{
  background:radial-gradient(ellipse at 50% 0%,rgba(216,177,92,.10),transparent 48%),linear-gradient(145deg,#171717,#101010 65%);
  border:1px solid #66502b;border-radius:24px;padding:25px;
@@ -99,6 +97,86 @@ footer{padding:20px;color:#777}
 #adminArea .ticket{background:linear-gradient(145deg,#f0d48e,#bd9146)}
 #adminArea #toggleArchive{width:100%;max-width:280px;background:#29251e;color:#e8c574;border:1px solid #806537;border-radius:12px;padding:13px}
 #adminArea #archiveBookings{margin-top:15px;padding:10px;border:1px dashed #69532f;border-radius:15px;background:rgba(0,0,0,.12)}
+
+/* شاشة العد التنازلي للعملاء فقط */
+body.customer-locked header,
+body.customer-locked main,
+body.customer-locked footer{
+ filter:blur(7px);
+ pointer-events:none;
+ user-select:none;
+}
+#countdownOverlay{
+ position:fixed;
+ inset:0;
+ z-index:999999;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+ background:rgba(0,0,0,.78);
+ backdrop-filter:blur(3px);
+ -webkit-backdrop-filter:blur(3px);
+}
+.countdown-content{
+ width:100%;
+ max-width:520px;
+ padding:30px 18px;
+ border:1px solid #806537;
+ border-radius:22px;
+ background:rgba(16,16,16,.94);
+ box-shadow:0 15px 55px rgba(0,0,0,.65);
+}
+.countdown-brand{
+ color:#d8b15c;
+ font-size:clamp(25px,7vw,38px);
+ font-weight:900;
+ letter-spacing:1px;
+ direction:ltr;
+ margin-bottom:18px;
+}
+.countdown-message{
+ color:#f0cc77;
+ font-size:21px;
+ font-weight:bold;
+ margin:12px 0;
+}
+.countdown-description{
+ color:#aaa;
+ font-size:14px;
+ line-height:1.8;
+ margin:12px 0 22px;
+}
+.countdown-grid{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:9px;
+ direction:ltr;
+}
+.countdown-unit{
+ background:#222;
+ border:1px solid #594626;
+ border-radius:13px;
+ padding:15px 5px;
+}
+.countdown-number{
+ display:block;
+ color:#f0cc77;
+ font-size:clamp(24px,7vw,36px);
+ font-weight:bold;
+ font-variant-numeric:tabular-nums;
+}
+.countdown-label{
+ display:block;
+ color:#aaa;
+ font-size:12px;
+ margin-top:7px;
+}
+.countdown-date{
+ color:#b9a77e;
+ font-size:12px;
+ margin-top:22px;
+}
 @media(max-width:650px){
  .barber-grid{grid-template-columns:1fr}
  .admin-grid{gap:6px}.stat{padding:10px 4px}.stat strong{font-size:20px}
@@ -124,6 +202,10 @@ footer{padding:20px;color:#777}
  #adminArea .details{font-size:11px}
  #adminArea .ticket{min-width:35px;height:35px;font-size:16px}
  #adminArea .booking button{padding:8px 7px;font-size:11px}
+ .countdown-content{padding:25px 12px}
+ .countdown-grid{gap:6px}
+ .countdown-unit{padding:13px 3px}
+ .countdown-label{font-size:11px}
 }
 </style>
 </head>
@@ -203,28 +285,23 @@ footer{padding:20px;color:#777}
   </div>
   <button id="logoutButton" class="secondary">تسجيل الخروج</button>
  </div>
-
  <div class="tabs" id="barberTabs"></div>
  <h3 class="section-title">اختار تاريخ عرض الحجوزات</h3>
  <div id="weekDates" class="date-strip"></div>
-
  <div class="admin-grid">
   <div class="stat"><small>حالة اليوم الفعلي</small><strong id="dayState">مغلق</strong></div>
   <div class="stat"><small>حجوزات التاريخ المحدد</small><strong id="totalCount">0</strong></div>
   <div class="stat"><small>المنتظرون</small><strong id="waitingCount">0</strong></div>
  </div>
  <div class="stat"><small>الدور الجاري اليوم</small><strong id="currentCustomer">لا يوجد</strong></div>
-
  <div style="margin:14px 0">
   <button id="startDay">▶️ بدء اليوم</button>
   <button id="nextCustomer">العميل التالي</button>
   <button id="endDay" class="danger">إنهاء اليوم</button>
  </div>
  <p id="adminMessage" class="note"></p>
-
  <h3 class="section-title" id="selectedDateTitle">حجوزات التاريخ المحدد</h3>
  <div id="todayBookings"></div>
-
  <h3 class="section-title">أرشيف امبارح</h3>
  <button id="toggleArchive" class="secondary">عرض / إخفاء الأرشيف</button>
  <div id="archiveBookings" class="hidden"></div>
@@ -233,14 +310,94 @@ footer{padding:20px;color:#777}
 
 <footer>MY TURN ©️ 2026</footer>
 
+<!-- شاشة العد التنازلي: تظهر للعملاء فقط -->
+<div id="countdownOverlay" class="hidden">
+ <div class="countdown-content">
+  <div class="countdown-brand">MY TURN | GOLDEN CUT</div>
+  <div class="countdown-message">سنة جديدة، بداية جديدة</div>
+  <p class="countdown-description">
+   بنجهزلكم تجربة جديدة.
+   الحجز هيفتح مع بداية السنة الجديدة.
+  </p>
+  <div class="countdown-grid">
+   <div class="countdown-unit">
+    <span class="countdown-number" id="countDays">00</span>
+    <span class="countdown-label">يوم</span>
+   </div>
+   <div class="countdown-unit">
+    <span class="countdown-number" id="countHours">00</span>
+    <span class="countdown-label">ساعة</span>
+   </div>
+   <div class="countdown-unit">
+    <span class="countdown-number" id="countMinutes">00</span>
+    <span class="countdown-label">دقيقة</span>
+   </div>
+   <div class="countdown-unit">
+    <span class="countdown-number" id="countSeconds">00</span>
+    <span class="countdown-label">ثانية</span>
+   </div>
+  </div>
+  <div class="countdown-date">الافتتاح: 1 يناير 2027 — الساعة 12:00 صباحًا</div>
+ </div>
+</div>
+
 <script>
 const adminRoute=location.hash.toLowerCase().replace(/\/$/,"")==="#admin";
+
 if(adminRoute){
  document.getElementById("customerArea").classList.add("hidden");
  document.getElementById("loginArea").classList.remove("hidden");
 }else{
  document.getElementById("customerArea").classList.remove("hidden");
 }
+
+/* موعد فتح الموقع: منتصف الليل بتوقيت مصر */
+(function(){
+ if(adminRoute)return;
+
+ const openingTime=new Date("2027-01-01T00:00:00+02:00").getTime();
+ const overlay=document.getElementById("countdownOverlay");
+ const ids={
+  days:document.getElementById("countDays"),
+  hours:document.getElementById("countHours"),
+  minutes:document.getElementById("countMinutes"),
+  seconds:document.getElementById("countSeconds")
+ };
+
+ let timer=null;
+
+ function unlockSite(){
+  document.body.classList.remove("customer-locked");
+  overlay.classList.add("hidden");
+  if(timer)clearInterval(timer);
+ }
+
+ function updateCountdown(){
+  const remaining=openingTime-Date.now();
+
+  if(remaining<=0){
+   unlockSite();
+   return;
+  }
+
+  document.body.classList.add("customer-locked");
+  overlay.classList.remove("hidden");
+
+  const totalSeconds=Math.floor(remaining/1000);
+  const days=Math.floor(totalSeconds/86400);
+  const hours=Math.floor((totalSeconds%86400)/3600);
+  const minutes=Math.floor((totalSeconds%3600)/60);
+  const seconds=totalSeconds%60;
+
+  ids.days.textContent=String(days).padStart(2,"0");
+  ids.hours.textContent=String(hours).padStart(2,"0");
+  ids.minutes.textContent=String(minutes).padStart(2,"0");
+  ids.seconds.textContent=String(seconds).padStart(2,"0");
+ }
+
+ updateCountdown();
+ timer=setInterval(updateCountdown,1000);
+})();
 </script>
 
 <script type="module">
@@ -429,7 +586,6 @@ function syncTicketListeners(){
 
     const data=snap.data();
 
-    /* لا نعرض تحديثًا إلا إذا كان الحجز يخص جلسة هذا الجهاز */
     if(data.customerUid!==customerUid)return;
 
     const current=getSavedTickets();
