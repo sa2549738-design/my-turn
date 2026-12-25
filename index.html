@@ -55,9 +55,23 @@ button:disabled{opacity:.4;cursor:not-allowed}
 footer{padding:20px;color:#777}
 .error-message{color:#ff9999;font-size:13px;line-height:1.8}
 .date-strip{display:flex;gap:7px;overflow-x:auto;padding:8px 2px 14px}
-.date-strip button{flex:1;min-width:78px;margin:0;padding:10px 6px;background:#292929;color:#ddd;border:1px solid #594626;line-height:1.6}
+.date-strip button{flex:1;min-width:78px;margin:0;padding:10px 6px;background:#292929;color:#ddd;border:1px solid #594626;line-height:1.6;position:relative}
 .date-strip button.selected{background:#d8b15c;color:#111;outline:2px solid #f0cc77}
 .date-strip small{display:block;font-size:11px;font-weight:normal}
+
+/* نقطة إشعار الحجز الجديد على التاريخ */
+.date-notification-dot{
+ position:absolute;
+ top:5px;
+ left:6px;
+ width:9px;
+ height:9px;
+ border-radius:50%;
+ background:#32d45a;
+ box-shadow:0 0 8px rgba(50,212,90,.65);
+ pointer-events:none;
+}
+
 .ticket-card{background:#24211b;border:1px solid #806537;border-radius:13px;padding:14px;margin:10px 0;text-align:right}
 .ticket-card strong{color:#f0cc77}
 .ticket-card p{color:#bbb;font-size:13px;line-height:1.8;margin:7px 0}
@@ -446,6 +460,40 @@ let customerAuthReady=Promise.resolve(true);
 let ticketListeners=new Map();
 let customerUid=null;
 
+/* حفظ إشعارات الأيام حتى يتم فتح اليوم نفسه */
+const DATE_NOTIFICATION_KEY="myTurnAdminDateNotifications";
+
+function loadDateNotifications(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(DATE_NOTIFICATION_KEY)||"[]");
+  return new Set(Array.isArray(saved)?saved.filter(x=>typeof x==="string") : []);
+ }catch(e){
+  return new Set();
+ }
+}
+
+let notifiedDates=loadDateNotifications();
+
+function saveDateNotifications(){
+ try{
+  localStorage.setItem(DATE_NOTIFICATION_KEY,JSON.stringify([...notifiedDates]));
+ }catch(e){
+  console.warn("تعذر حفظ إشعارات الأيام:",e);
+ }
+}
+
+function clearDateNotification(date){
+ if(notifiedDates.delete(date)){
+  saveDateNotifications();
+ }
+}
+
+function addDateNotification(date){
+ if(!date||date===selectedAdminDate)return;
+ notifiedDates.add(date);
+ saveDateNotifications();
+}
+
 function dateString(d){
  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
@@ -824,8 +872,20 @@ function drawWeekDates(){
 
   btn.append(day,small);
 
+  // إظهار النقطة فقط لو فيه حجز جديد في يوم غير اليوم المفتوح
+  if(notifiedDates.has(date)&&date!==selectedAdminDate){
+   const dot=document.createElement("span");
+   dot.className="date-notification-dot";
+   dot.setAttribute("aria-label","حجز جديد");
+   btn.appendChild(dot);
+  }
+
   btn.onclick=()=>{
    selectedAdminDate=date;
+
+   // بمجرد دخول اليوم، يتم مسح إشعاره المحفوظ
+   clearDateNotification(date);
+
    drawWeekDates();
    renderAdmin();
   };
@@ -943,11 +1003,17 @@ function renderAdmin(){
  archive.forEach(b=>$("archiveBookings").appendChild(makeBookingRow(b,canControl(activeBarber))));
 }
 
-/* تحميل حجوزات الصنايعية الثلاثة لكل حساب صنايعي */
+/* تحميل الحجوزات ومراقبة الحجوزات الجديدة لإظهار نقاط الإشعار */
 function listenAdminData(){
  cleanListeners();
  allBookings=[];
  renderAdmin();
+
+ // التاريخ المحدد عند فتح لوحة الأدمن يعتبر مفتوحًا، لذلك نمسح إشعاره
+ clearDateNotification(selectedAdminDate);
+
+ // أول لقطة من Firestore تحتوي الحجوزات القديمة؛ لا نعتبرها إشعارات جديدة
+ let firstBookingsSnapshot=true;
 
  const bookingsQuery=query(
   collection(db,"bookings"),
@@ -956,8 +1022,35 @@ function listenAdminData(){
  );
 
  listeners.push(onSnapshot(bookingsQuery,snap=>{
+  if(firstBookingsSnapshot){
+   firstBookingsSnapshot=false;
+  }else{
+   let notificationsChanged=false;
+
+   snap.docChanges().forEach(change=>{
+    if(change.type!=="added")return;
+
+    const booking=change.doc.data();
+    const bookingDate=booking.date;
+
+    // لا تظهر نقطة إذا كان المستخدم فاتح نفس تاريخ الحجز
+    if(bookingDate&&bookingDate!==selectedAdminDate){
+     notifiedDates.add(bookingDate);
+     notificationsChanged=true;
+    }
+   });
+
+   if(notificationsChanged){
+    saveDateNotifications();
+   }
+  }
+
   allBookings=snap.docs.map(d=>({id:d.id,...d.data()}));
+
+  // تحديث الحجوزات المعروضة والنقاط فور وصول أي حجز جديد
   renderAdmin();
+  drawWeekDates();
+
  },error=>{
   console.error("Bookings listener:",error);
   setMessage("خطأ تحميل الحجوزات: "+error.message);
